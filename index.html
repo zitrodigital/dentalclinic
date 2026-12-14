@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>Modern Care & Aesthetics | Gentle & Modern Dental Care</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f8fafc; color: #1e293b; }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .service-card {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.14);
+    }
+    .service-card.selected {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printableReport, #printableReport * { visibility: visible; }
+      #printableReport { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Offline Status Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-medium text-center py-2 px-4 sticky top-0 z-50">
+    Offline Mode: Mahina o walang internet. Naka-save muna sa device ang mga changes at magsi-sync kapag online na ulit.
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo + Business Name magkatabi -->
+      <a href="#" onclick="switchView('home')" class="flex items-center gap-2.5 min-w-0">
+        <img
+          id="clinicLogo"
+          src="images/logo.png"
+          alt="Dental Clinic Logo"
+          class="h-10 w-auto max-w-[140px] object-contain shrink-0"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
+        />
+        <div id="logoFallback" class="hidden w-9 h-9 rounded-xl bg-brand-600 text-white items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5c-2.5 0-4.5 1.8-4.5 4.2 0 1.4.6 2.6 1 3.9.5 1.6.7 3.9 1.7 3.9.9 0 1.1-1.9 1.8-1.9s.9 1.9 1.8 1.9c1 0 1.2-2.3 1.7-3.9.4-1.3 1-2.5 1-3.9 0-2.4-2-4.2-4.5-4.2z"/>
+          </svg>
+        </div>
+        <span class="text-xs sm:text-sm text-slate-700 font-semibold truncate">Modern Care & Aesthetics</span>
+      </a>
+
+      <!-- Right Actions & Navigation -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="installAppBtn" type="button" onclick="triggerInstallApp()"
+          class="hidden items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-2 rounded-xl transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          <span>Install App</span>
+        </button>
+
+        <button type="button" onclick="switchView('home')" id="navHomeBtn"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl bg-brand-50 text-brand-700 transition">
+          Book
+        </button>
+
+        <button type="button" onclick="switchView('customer')" id="navCustomerBtn"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+          My Bookings
+        </button>
+
+        <button type="button" onclick="switchView('admin')" id="navAdminBtn"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+          Staff
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: HOMEPAGE & BOOKING ==================== -->
+  <main id="viewHome">
+    <!-- Hero & Clinic Info -->
+    <section class="pt-8 pb-10 sm:pt-12 sm:pb-14 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-brand-50 pointer-events-none"></div>
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-medium mb-4">
+              <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+              Real-Time Slot Availability · Instant QR Pass
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+              Healthy, confident smiles made simple and stress-free.
+            </h1>
+            <p class="mt-3.5 text-slate-600 text-base leading-relaxed">
+              Welcome to <strong>Modern Care & Aesthetics</strong>. Book your dental appointment online, manage or reschedule your visit anytime, and enjoy seamless QR check-in upon arrival.
+            </p>
+
+            <!-- Clinic Metadata Pills -->
+            <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <div class="flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-medium text-slate-900">Operating Hours</p>
+                  <p class="text-slate-500 text-xs mt-0.5">Mon – Sat: 9:00 AM – 6:00 PM</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-medium text-slate-900">Contact Number</p>
+                  <p class="text-slate-500 text-xs mt-0.5">0917-123-4567 / (02) 8123-4567</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-medium text-slate-900">Clinic Location</p>
+                  <p class="text-slate-500 text-xs mt-0.5">2F Wellness Plaza, Ortigas Ave.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="pb-12 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1 · Select Treatment</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Dental Services & Rates</h2>
+          </div>
+          <p class="text-sm text-slate-500">Tap a service below to auto-fill your appointment form.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="servicesGrid">
+          <button type="button" onclick="selectService('Teeth Cleaning (₱800 · 30 mins)', this)"
+            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Teeth Cleaning</h3>
+                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱800</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">⏱ 30 Minutes</span>
+              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectService('Tooth Extraction (₱1,200 · 45 mins)', this)"
+            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Tooth Extraction</h3>
+                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱1,200</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                Safe, painless removal of damaged or problematic teeth with local anesthesia and aftercare guide.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">⏱ 45 Minutes</span>
+              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectService('Braces Consultation (₱500 · 30 mins)', this)"
+            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Braces Consultation</h3>
+                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱500</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                Full bite assessment, orthodontic treatment roadmap, and flexible installment plan options.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">⏱ 30 Minutes</span>
+              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectService('Root Canal (₱4,500 · 60 mins)', this)"
+            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Root Canal</h3>
+                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱4,500</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                Restorative endodontic care to relieve tooth pain and preserve your natural tooth structure.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">⏱ 60 Minutes</span>
+              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Appointment Form Section -->
+    <section id="book" class="pb-20 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
+          <div class="mb-7">
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 2 · Patient Details</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Book Your Appointment</h2>
+            <p class="text-sm text-slate-500 mt-1">Occupied time slots are automatically hidden to prevent double booking.</p>
+          </div>
+
+          <form id="bookingForm" class="space-y-5">
+            <!-- Service Selection -->
+            <div>
+              <label for="service" class="block text-sm font-medium text-slate-700 mb-1.5">Dental Service <span class="text-rose-500">*</span></label>
+              <select id="service" name="service" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
+                <option value="" disabled selected>Choose a service...</option>
+                <option value="Teeth Cleaning (₱800 · 30 mins)">Teeth Cleaning — ₱800 (30 Minutes)</option>
+                <option value="Tooth Extraction (₱1,200 · 45 mins)">Tooth Extraction — ₱1,200 (45 Minutes)</option>
+                <option value="Braces Consultation (₱500 · 30 mins)">Braces Consultation — ₱500 (30 Minutes)</option>
+                <option value="Root Canal (₱4,500 · 60 mins)">Root Canal — ₱4,500 (60 Minutes)</option>
+              </select>
+            </div>
+
+            <!-- Preferred Date & Dynamic Slot Availability -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="preferredDate" class="block text-sm font-medium text-slate-700 mb-1.5">Preferred Date <span class="text-rose-500">*</span></label>
+                <input type="date" id="preferredDate" name="preferredDate" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="preferredTime" class="block text-sm font-medium text-slate-700">Available Time Slots <span class="text-rose-500">*</span></label>
+                  <span id="slotStatusBadge" class="text-[11px] font-medium text-brand-700">Checking slots...</span>
+                </div>
+                <select id="preferredTime" name="preferredTime" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
+                  <option value="" disabled selected>Select available time...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Full Name -->
+            <div>
+              <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="fullName" name="fullName" placeholder="e.g., Juan Dela Cruz" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+            </div>
+
+            <!-- Mobile Number & Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="mobileNumber" class="block text-sm font-medium text-slate-700 mb-1.5">Mobile Number <span class="text-rose-500">*</span></label>
+                <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="0917 123 4567" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
+
+              <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                <input type="email" id="email" name="email" placeholder="juan@example.com" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Message / Notes -->
+            <div>
+              <label for="message" class="block text-sm font-medium text-slate-700 mb-1.5">Message / Concerns <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <textarea id="message" name="message" rows="3" placeholder="Any tooth sensitivity, questions, or special requests..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2">
+              <button type="submit" id="submitBtn"
+                class="w-full bg-brand-600 hover:bg-brand-700 text-white font-display font-semibold py-3.5 px-6 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 text-base disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="btnText">Confirm Appointment Request</span>
+                <svg id="btnSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              </button>
+              <p class="text-center text-xs text-slate-400 mt-3">
+                No upfront payment required. Pay at the clinic after your visit.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: CUSTOMER DASHBOARD ==================== -->
+  <section id="viewCustomer" class="hidden py-10 px-4 sm:px-6 min-h-[75vh]">
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Portal</span>
+        <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">My Appointments & QR Pass</h2>
+        <p class="text-sm text-slate-500 mt-1">Ilagay ang iyong Email Address, Mobile Number, o Booking ID para makita, ma-reschedule, o ma-cancel ang appointment.</p>
+
+        <form onsubmit="handleCustomerLookup(event)" class="mt-5 flex flex-col sm:flex-row gap-3">
+          <input type="text" id="lookupInput" placeholder="e.g., juan@example.com or 09171234567" required
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none" />
+          <button type="submit" id="lookupBtn"
+            class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 py-3 rounded-xl text-sm transition shrink-0">
+            Find My Bookings
+          </button>
+        </form>
+
+        <div id="customerBookingsList" class="mt-6 space-y-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: STAFF / ADMIN PORTAL & QR SCANNER ==================== -->
+  <section id="viewAdmin" class="hidden py-10 px-4 sm:px-6 min-h-[75vh]">
+    <div class="max-w-5xl mx-auto">
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-sm p-7 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+          🔒
+        </div>
+        <h2 class="font-display text-xl font-bold text-slate-900">Staff & Admin Access</h2>
+        <p class="text-xs text-slate-500 mt-1">Enter 4-digit Staff PIN to manage bookings or scan patient QR codes.</p>
+        <form onsubmit="unlockAdmin(event)" class="mt-5 space-y-3">
+          <input type="password" id="adminPinInput" maxlength="4" inputmode="numeric" placeholder="••••" required
+            class="w-full text-center tracking-[0.5em] text-xl font-bold rounded-xl border border-slate-300 px-4 py-3 focus:border-brand-600 focus:outline-none" />
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl text-sm transition">
+            Unlock Staff Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <!-- Top Controls -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Clinic Operations</span>
+              <h2 class="font-display text-2xl font-bold text-slate-900">Bookings & QR Check-In</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleQrScanner()" id="scanQrBtn"
+                class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                📷 Scan Patient QR
+              </button>
+              <button type="button" onclick="loadAdminBookings()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                ↻ Refresh
+              </button>
+              <button type="button" onclick="window.print()"
+                class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                🖨 Print Report
+              </button>
+            </div>
+          </div>
+
+          <!-- QR Scanner Box -->
+          <div id="qrScannerContainer" class="hidden mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-semibold text-slate-800">Itapat ang QR Code ng Patient sa Camera</p>
+              <button type="button" onclick="stopQrScanner()" class="text-xs text-rose-600 font-medium">Close Scanner</button>
+            </div>
+            <div id="qrReader" class="max-w-sm mx-auto rounded-xl overflow-hidden"></div>
+            <div class="mt-3 flex gap-2 max-w-sm mx-auto">
+              <input type="text" id="manualQrInput" placeholder="O i-type ang Booking ID (e.g. MCA-2026-1234)"
+                class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+              <button type="button" onclick="processCheckIn(document.getElementById('manualQrInput').value)"
+                class="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-xl">
+                Check-In
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search patient name (e.g. Juan), phone, ID..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <input type="date" id="adminDateFilter" onchange="renderAdminTable()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <select id="adminStatusFilter" onchange="renderAdminTable()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-600 focus:outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Printable Report Table -->
+        <div id="printableReport" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-display font-bold text-slate-900">Modern Care & Aesthetics — Appointment Schedule</h3>
+            <span id="adminCountBadge" class="text-xs font-medium text-slate-500">0 bookings</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <th class="py-3 px-4">Booking ID</th>
+                  <th class="py-3 px-4">Patient</th>
+                  <th class="py-3 px-4">Service</th>
+                  <th class="py-3 px-4">Schedule</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOOKING CONFIRMATION + QR MODAL ==================== -->
+  <div id="confirmationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 border border-emerald-100">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+        </svg>
+      </div>
+      <h3 class="font-display text-xl font-bold text-slate-900">Appointment Request Received</h3>
+      <p class="text-xs text-slate-500 mt-1">
+        Thank you, <span id="confName" class="font-semibold text-slate-800"></span>! Ipakita ang QR code na ito pagdating sa clinic.
+      </p>
+
+      <!-- QR Code Container -->
+      <div class="mt-4 flex flex-col items-center justify-center bg-white p-3 rounded-2xl border border-slate-200 w-fit mx-auto">
+        <div id="modalQrCode"></div>
+        <span id="confBookingId" class="mt-2 text-xs font-mono font-bold text-brand-700"></span>
+      </div>
+
+      <div class="mt-4 bg-slate-50 rounded-2xl p-3.5 text-left text-xs space-y-1.5 border border-slate-200/70">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Service:</span>
+          <span id="confService" class="font-medium text-slate-900 text-right"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Schedule:</span>
+          <span id="confSchedule" class="font-medium text-brand-700 text-right"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Mobile:</span>
+          <span id="confPhone" class="font-medium text-slate-900 text-right"></span>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeModal(); switchView('customer');"
+          class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-medium py-2.5 rounded-xl transition text-xs">
+          Manage Booking
+        </button>
+        <button type="button" onclick="closeModal()"
+          class="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-xl transition text-xs">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESCHEDULE MODAL ==================== -->
+  <div id="rescheduleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+      <h3 class="font-display text-xl font-bold text-slate-900">Reschedule Appointment</h3>
+      <p class="text-xs text-slate-500 mt-1">Booking ID: <span id="reschedBookingIdLabel" class="font-mono font-semibold text-brand-700"></span></p>
+
+      <form onsubmit="submitReschedule(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="reschedBookingId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">New Date</label>
+          <input type="date" id="reschedDate" onchange="loadReschedSlots()" required
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">New Available Time</label>
+          <select id="reschedTime" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"></select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeReschedModal()" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-medium">Cancel</button>
+          <button type="submit" id="reschedSubmitBtn" class="flex-1 bg-brand-600 text-white py-2.5 rounded-xl text-sm font-medium">Save New Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white py-8 px-4 sm:px-6 text-center text-xs text-slate-500">
+    <p class="font-medium text-slate-700">Modern Care & Aesthetics · Mon – Sat, 9:00 AM – 6:00 PM</p>
+    <p class="mt-1">Questions? Call or text 0917-123-4567</p>
+  </footer>
+
+  <script>
+    // PALITAN ITO NG IYONG BAGONG DEPLOYED GOOGLE APPS SCRIPT V2 WEB APP URL
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb6i-TZYDGQmoP8xBJqiI5zdq_kWh_vGVBxHyVChwqudZfWFob-nctj5c3GZ0TEbCDdw/exec";
+
+    const DEFAULT_SLOTS = [
+      "9:00 AM", "10:00 AM", "11:00 AM",
+      "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"
+    ];
+
+    let deferredInstallPrompt = null;
+    let adminPinSession = "";
+    let adminAllBookings = [];
+    let html5QrInstance = null;
+
+    // ==================== PWA & OFFLINE SUPPORT ====================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      btn.classList.remove("hidden");
+      btn.classList.add("inline-flex");
+    });
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn").classList.add("hidden");
+    }
+
+    function updateNetworkStatus() {
+      const banner = document.getElementById("offlineBanner");
+      if (!navigator.onLine) {
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+        syncOfflineQueue();
+      }
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    async function syncOfflineQueue() {
+      const queue = JSON.parse(localStorage.getItem("mca_offline_queue") || "[]");
+      if (!queue.length || !isApiConfigured()) return;
+
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item)
+          });
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+      localStorage.setItem("mca_offline_queue", JSON.stringify(remaining));
+    }
+
+    function isApiConfigured() {
+      return GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT");
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(view) {
+      document.getElementById("viewHome").classList.add("hidden");
+      document.getElementById("viewCustomer").classList.add("hidden");
+      document.getElementById("viewAdmin").classList.add("hidden");
+
+      ["navHomeBtn", "navCustomerBtn", "navAdminBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("bg-brand-50", "text-brand-700");
+        el.classList.add("text-slate-600");
+      });
+
+      if (view === "home") {
+        document.getElementById("viewHome").classList.remove("hidden");
+        document.getElementById("navHomeBtn").classList.add("bg-brand-50", "text-brand-700");
+      } else if (view === "customer") {
+        document.getElementById("viewCustomer").classList.remove("hidden");
+        document.getElementById("navCustomerBtn").classList.add("bg-brand-50", "text-brand-700");
+        const savedQuery = localStorage.getItem("mca_last_lookup");
+        if (savedQuery && !document.getElementById("lookupInput").value) {
+          document.getElementById("lookupInput").value = savedQuery;
+          fetchCustomerBookings(savedQuery);
+        }
+      } else if (view === "admin") {
+        document.getElementById("viewAdmin").classList.remove("hidden");
+        document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+      }
+    }
+
+    // ==================== SLOT AVAILABILITY & FULLY BOOKED PREVENTION ====================
+    const dateInput = document.getElementById("preferredDate");
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.setAttribute("min", today);
+    dateInput.value = today;
+
+    dateInput.addEventListener("change", () => loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge"));
+    loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
+
+    async function loadAvailableSlots(dateStr, selectId, badgeId) {
+      const selectEl = document.getElementById(selectId);
+      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
+
+      selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
+      if (badgeEl) badgeEl.textContent = "Checking availability...";
+
+      let available = [...DEFAULT_SLOTS];
+
+      if (isApiConfigured() && navigator.onLine) {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}`);
+          const data = await res.json();
+          if (data.status === "success" && Array.isArray(data.availableSlots)) {
+            available = data.availableSlots;
+          }
+        } catch (err) {
+          console.warn("Slot fetch fallback:", err);
+        }
+      }
+
+      selectEl.innerHTML = "";
+      if (available.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.disabled = true;
+        opt.selected = true;
+        opt.textContent = "Fully booked on this date — pick another date";
+        selectEl.appendChild(opt);
+        if (badgeEl) {
+          badgeEl.textContent = "0 slots left";
+          badgeEl.className = "text-[11px] font-medium text-rose-600";
+        }
+        return;
+      }
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      placeholder.textContent = "Select available time...";
+      selectEl.appendChild(placeholder);
+
+      available.forEach(slot => {
+        const opt = document.createElement("option");
+        opt.value = slot;
+        opt.textContent = slot;
+        selectEl.appendChild(opt);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = `${available.length} slots open`;
+        badgeEl.className = "text-[11px] font-medium text-emerald-600";
+      }
+    }
+
+    function selectService(serviceValue, cardElement) {
+      document.querySelectorAll(".service-card").forEach(el => el.classList.remove("selected"));
+      cardElement.classList.add("selected");
+      document.getElementById("service").value = serviceValue;
+      document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ==================== BOOKING SUBMISSION ====================
+    document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("submitBtn");
+      const btnText = document.getElementById("btnText");
+      const btnSpinner = document.getElementById("btnSpinner");
+
+      const payload = {
+        action: "create",
+        fullName: document.getElementById("fullName").value.trim(),
+        mobileNumber: document.getElementById("mobileNumber").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        service: document.getElementById("service").value,
+        preferredDate: document.getElementById("preferredDate").value,
+        preferredTime: document.getElementById("preferredTime").value,
+        message: document.getElementById("message").value.trim()
+      };
+
+      submitBtn.disabled = true;
+      btnText.textContent = "Securing your slot...";
+      btnSpinner.classList.remove("hidden");
+
+      try {
+        let bookingResult = null;
+
+        if (isApiConfigured() && navigator.onLine) {
+          const response = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const resJson = await response.json();
+
+          if (resJson.status !== "success") {
+            alert(resJson.message || "Hindi naisave ang booking.");
+            loadAvailableSlots(payload.preferredDate, "preferredTime", "slotStatusBadge");
+            return;
+          }
+          bookingResult = resJson.booking;
+        } else {
+          // Offline fallback + local queue
+          const offlineId = "MCA-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+          bookingResult = { ...payload, bookingId: offlineId, status: "Pending (Offline)" };
+          const queue = JSON.parse(localStorage.getItem("mca_offline_queue") || "[]");
+          queue.push(payload);
+          localStorage.setItem("mca_offline_queue", JSON.stringify(queue));
+        }
+
+        // Save locally for instant Customer Dashboard access
+        saveLocalBooking(bookingResult);
+        localStorage.setItem("mca_last_lookup", payload.email || payload.mobileNumber);
+
+        showConfirmationWithQr(bookingResult);
+
+        this.reset();
+        dateInput.value = today;
+        document.querySelectorAll(".service-card").forEach(el => el.classList.remove("selected"));
+        loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
+      } catch (err) {
+        alert("May problema sa connection. Pakisubukan ulit o tumawag sa 0917-123-4567.");
+      } finally {
+        submitBtn.disabled = false;
+        btnText.textContent = "Confirm Appointment Request";
+        btnSpinner.classList.add("hidden");
+      }
+    });
+
+    function showConfirmationWithQr(booking) {
+      document.getElementById("confName").textContent = booking.fullName;
+      document.getElementById("confBookingId").textContent = booking.bookingId;
+      document.getElementById("confService").textContent = booking.service;
+      document.getElementById("confSchedule").textContent = `${booking.preferredDate} at ${booking.preferredTime}`;
+      document.getElementById("confPhone").textContent = booking.mobileNumber;
+
+      const qrContainer = document.getElementById("modalQrCode");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: booking.bookingId,
+        width: 140,
+        height: 140,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff"
+      });
+
+      const modal = document.getElementById("confirmationModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("confirmationModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveLocalBooking(booking) {
+      const existing = JSON.parse(localStorage.getItem("mca_my_bookings") || "[]");
+      const filtered = existing.filter(b => b.bookingId !== booking.bookingId);
+      filtered.unshift(booking);
+      localStorage.setItem("mca_my_bookings", JSON.stringify(filtered));
+    }
+
+    // ==================== CUSTOMER DASHBOARD (UPCOMING, RESCHEDULE, CANCEL, QR) ====================
+    function handleCustomerLookup(e) {
+      e.preventDefault();
+      const query = document.getElementById("lookupInput").value.trim();
+      if (!query) return;
+      localStorage.setItem("mca_last_lookup", query);
+      fetchCustomerBookings(query);
+    }
+
+    async function fetchCustomerBookings(query) {
+      const listEl = document.getElementById("customerBookingsList");
+      listEl.innerHTML = `<p class="text-sm text-slate-500">Hinahanap ang iyong appointments...</p>`;
+
+      let bookings = JSON.parse(localStorage.getItem("mca_my_bookings") || "[]");
+
+      if (isApiConfigured() && navigator.onLine) {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=lookup&query=${encodeURIComponent(query)}`);
+          const data = await res.json();
+          if (data.status === "success") {
+            bookings = data.bookings;
+          }
+        } catch (err) {
+          console.warn("Lookup offline fallback:", err);
+        }
+      }
+
+      if (!bookings.length) {
+        listEl.innerHTML = `<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-600">Walang nakitang booking para sa <strong>${escapeHtml(query)}</strong>.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = bookings.map((b, idx) => {
+        const isCancelled = b.status === "Cancelled";
+        const isCompleted = b.status === "Completed";
+        const badgeColor = isCancelled
+          ? "bg-rose-50 text-rose-700 border-rose-200"
+          : isCompleted
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : b.status === "Confirmed"
+          ? "bg-brand-50 text-brand-700 border-brand-200"
+          : "bg-amber-50 text-amber-700 border-amber-200";
+
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-bold text-brand-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${escapeHtml(b.bookingId)}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${escapeHtml(b.status)}</span>
+              </div>
+              <h3 class="font-display font-bold text-slate-900 text-base">${escapeHtml(b.service)}</h3>
+              <p class="text-sm text-slate-700">📅 <strong>${escapeHtml(b.preferredDate)}</strong> · ⏰ <strong>${escapeHtml(b.preferredTime)}</strong></p>
+              <p class="text-xs text-slate-500">Patient: ${escapeHtml(b.fullName)} (${escapeHtml(b.mobileNumber)})</p>
+
+              ${(!isCancelled && !isCompleted) ? `
+                <div class="pt-2 flex flex-wrap gap-2">
+                  <button type="button" onclick="openReschedModal('${escapeHtml(b.bookingId)}', '${escapeHtml(b.preferredDate)}')"
+                    class="bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
+                    Reschedule
+                  </button>
+                  <button type="button" onclick="cancelCustomerBooking('${escapeHtml(b.bookingId)}')"
+                    class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
+                    Cancel Appointment
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="flex flex-col items-center justify-center bg-white p-3 rounded-2xl border border-slate-200 shrink-0 self-start">
+              <div id="cust-qr-${idx}"></div>
+              <span class="text-[10px] text-slate-500 mt-1.5 font-medium">Staff Check-in QR</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      bookings.forEach((b, idx) => {
+        const target = document.getElementById(`cust-qr-${idx}`);
+        if (target) {
+          new QRCode(target, {
+            text: b.bookingId,
+            width: 96,
+            height: 96,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff"
+          });
+        }
+      });
+    }
+
+    function openReschedModal(bookingId, currentDate) {
+      document.getElementById("reschedBookingId").value = bookingId;
+      document.getElementById("reschedBookingIdLabel").textContent = bookingId;
+      const dInput = document.getElementById("reschedDate");
+      dInput.setAttribute("min", today);
+      dInput.value = currentDate >= today ? currentDate : today;
+      loadAvailableSlots(dInput.value, "reschedTime", null);
+
+      const modal = document.getElementById("rescheduleModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function loadReschedSlots() {
+      const d = document.getElementById("reschedDate").value;
+      loadAvailableSlots(d, "reschedTime", null);
+    }
+
+    function closeReschedModal() {
+      const modal = document.getElementById("rescheduleModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function submitReschedule(e) {
+      e.preventDefault();
+      const btn = document.getElementById("reschedSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      const payload = {
+        action: "reschedule",
+        bookingId: document.getElementById("reschedBookingId").value,
+        preferredDate: document.getElementById("reschedDate").value,
+        preferredTime: document.getElementById("reschedTime").value
+      };
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === "success") {
+          closeReschedModal();
+          const q = document.getElementById("lookupInput").value.trim();
+          if (q) fetchCustomerBookings(q);
+          loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
+        }
+      } catch (err) {
+        alert("Hindi ma-reschedule habang offline.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save New Slot";
+      }
+    }
+
+    async function cancelCustomerBooking(bookingId) {
+      if (!confirm("Sigurado ka bang gusto mong i-cancel ang appointment na ito?")) return;
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "cancel", bookingId: bookingId })
+        });
+        const data = await res.json();
+        alert(data.message);
+        const q = document.getElementById("lookupInput").value.trim();
+        if (q) fetchCustomerBookings(q);
+        loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
+      } catch (err) {
+        alert("Kailangan ng internet connection para mag-cancel.");
+      }
+    }
+
+    // ==================== STAFF / ADMIN DASHBOARD & QR SCANNER ====================
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!pin) return;
+      adminPinSession = pin;
+      loadAdminBookings(true);
+    }
+
+    async function loadAdminBookings(isInitialUnlock = false) {
+      if (!isApiConfigured()) {
+        alert("Ilagay muna ang GOOGLE_SCRIPT_URL sa index.html.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=admin&pin=${encodeURIComponent(adminPinSession)}`);
+        const data = await res.json();
+        if (data.status !== "success") {
+          alert(data.message || "Invalid Staff PIN.");
+          adminPinSession = "";
+          return;
+        }
+
+        adminAllBookings = data.bookings || [];
+        if (isInitialUnlock) {
+          document.getElementById("adminPinGate").classList.add("hidden");
+          document.getElementById("adminDashboard").classList.remove("hidden");
+        }
+        renderAdminTable();
+      } catch (err) {
+        alert("Hindi ma-load ang admin records.");
+      }
+    }
+
+    function renderAdminTable() {
+      const search = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+      const dateFilter = document.getElementById("adminDateFilter").value;
+      const statusFilter = document.getElementById("adminStatusFilter").value;
+
+      const filtered = adminAllBookings.filter(b => {
+        const matchesSearch = !search ||
+          b.fullName.toLowerCase().includes(search) ||
+          b.mobileNumber.toLowerCase().includes(search) ||
+          b.bookingId.toLowerCase().includes(search) ||
+          b.service.toLowerCase().includes(search);
+        const matchesDate = !dateFilter || b.preferredDate === dateFilter;
+        const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
+        return matchesSearch && matchesDate && matchesStatus;
+      });
+
+      document.getElementById("adminCountBadge").textContent = `${filtered.length} booking(s)`;
+      const tbody = document.getElementById("adminTableBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Walang tugmang bookings.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice().reverse().map(b => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-4 font-mono text-xs font-semibold text-brand-700">${escapeHtml(b.bookingId)}</td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-slate-900">${escapeHtml(b.fullName)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(b.mobileNumber)}</div>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-700">${escapeHtml(b.service)}</td>
+          <td class="py-3 px-4 text-xs">
+            <div class="font-medium text-slate-900">${escapeHtml(b.preferredDate)}</div>
+            <div class="text-slate-500">${escapeHtml(b.preferredTime)}</div>
+          </td>
+          <td class="py-3 px-4">
+            <select onchange="updateBookingStatus('${escapeHtml(b.bookingId)}', this.value)"
+              class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
+              ${["Pending", "Confirmed", "Completed", "Cancelled"].map(st =>
+                `<option value="${st}" ${b.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function updateBookingStatus(bookingId, newStatus) {
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "status",
+            pin: adminPinSession,
+            bookingId: bookingId,
+            newStatus: newStatus
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          loadAdminBookings();
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Failed to update status.");
+      }
+    }
+
+    // ==================== QR CODE SCANNER (STAFF CHECK-IN) ====================
+    function toggleQrScanner() {
+      const container = document.getElementById("qrScannerContainer");
+      if (!container.classList.contains("hidden")) {
+        stopQrScanner();
+        return;
+      }
+      container.classList.remove("hidden");
+
+      if (window.Html5Qrcode) {
+        html5QrInstance = new Html5Qrcode("qrReader");
+        html5QrInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            stopQrScanner();
+            processCheckIn(decodedText.trim());
+          }
+        ).catch(() => {});
+      }
+    }
+
+    function stopQrScanner() {
+      document.getElementById("qrScannerContainer").classList.add("hidden");
+      if (html5QrInstance) {
+        html5QrInstance.stop().catch(() => {});
+        html5QrInstance = null;
+      }
+    }
+
+    async function processCheckIn(bookingId) {
+      if (!bookingId) return;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "checkin",
+            pin: adminPinSession,
+            bookingId: bookingId
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert(`✅ ${data.message}\nPatient: ${data.booking.fullName}\nService: ${data.booking.service}`);
+          loadAdminBookings();
+        } else {
+          alert(`⚠️ ${data.message}`);
+        }
+      } catch (err) {
+        alert("Check-in error.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>
