@@ -407,7 +407,10 @@
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Clinic Operations</span>
               <h2 class="font-display text-2xl font-bold text-slate-900">Bookings & QR Check-In</h2>
-              <p id="lastSyncIndicator" class="text-xs text-slate-500 mt-1">Last synced: Not synced yet</p>
+              <div class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                <span class="text-slate-500">🕒 Last synced:</span>
+                <span id="lastSyncIndicator" class="font-semibold text-slate-900">Not synced yet</span>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="toggleQrScanner()" id="scanQrBtn"
@@ -1288,9 +1291,9 @@
     let lastSyncedAtIso = localStorage.getItem("dc_admin_last_synced_iso") || "";
 
     function formatLastSyncedLabel(isoStr) {
-      if (!isoStr) return "Last synced: Not synced yet";
+      if (!isoStr) return "Not synced yet";
       const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return "Last synced: Not synced yet";
+      if (isNaN(d.getTime())) return "Not synced yet";
 
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1305,17 +1308,17 @@
       });
 
       if (targetDayStart.getTime() === todayStart.getTime()) {
-        return `Last synced: Today, ${timePart}`;
+        return `Today, ${timePart}`;
       }
       if (targetDayStart.getTime() === yesterdayStart.getTime()) {
-        return `Last synced: Yesterday, ${timePart}`;
+        return `Yesterday, ${timePart}`;
       }
       const datePart = d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric"
       });
-      return `Last synced: ${datePart}, ${timePart}`;
+      return `${datePart}, ${timePart}`;
     }
 
     function updateLastSyncedIndicator(isoStr) {
