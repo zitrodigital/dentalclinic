@@ -68,13 +68,13 @@
 
   <!-- Offline Status Banner -->
   <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-medium text-center py-2 px-4 sticky top-0 z-50">
-    Offline Mode: Mahina o walang internet. Naka-save muna sa device ang mga changes at magsi-sync kapag online na ulit.
+    Offline Mode: Weak or no internet connection. Changes are saved locally on your device and will sync automatically once online.
   </div>
 
   <!-- Sticky Navigation -->
   <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Logo + Business Name magkatabi -->
+      <!-- Logo + Business Name side by side -->
       <a href="#" onclick="switchView('home')" class="flex items-center gap-2.5 min-w-0">
         <img
           id="clinicLogo"
@@ -364,7 +364,7 @@
       <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
         <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Portal</span>
         <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">My Appointments & QR Pass</h2>
-        <p class="text-sm text-slate-500 mt-1">Ilagay ang iyong Email Address, Mobile Number, o Booking ID para makita, ma-reschedule, o ma-cancel ang appointment.</p>
+        <p class="text-sm text-slate-500 mt-1">Enter your Email Address, Mobile Number, or Booking ID to view, reschedule, or cancel your appointment.</p>
 
         <form onsubmit="handleCustomerLookup(event)" class="mt-5 flex flex-col sm:flex-row gap-3">
           <input type="text" id="lookupInput" placeholder="e.g., juan@example.com or 09171234567" required
@@ -427,12 +427,12 @@
           <!-- QR Scanner Box -->
           <div id="qrScannerContainer" class="hidden mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200">
             <div class="flex items-center justify-between mb-2">
-              <p class="text-sm font-semibold text-slate-800">Itapat ang QR Code ng Patient sa Camera</p>
+              <p class="text-sm font-semibold text-slate-800">Point the Camera at the Patient's QR Code</p>
               <button type="button" onclick="stopQrScanner()" class="text-xs text-rose-600 font-medium">Close Scanner</button>
             </div>
             <div id="qrReader" class="max-w-sm mx-auto rounded-xl overflow-hidden"></div>
             <div class="mt-3 flex gap-2 max-w-sm mx-auto">
-              <input type="text" id="manualQrInput" placeholder="O i-type ang Booking ID (e.g. DC-2026-1234)"
+              <input type="text" id="manualQrInput" placeholder="Or enter Booking ID (e.g. DC-2026-1234)"
                 class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
               <button type="button" onclick="processCheckIn(document.getElementById('manualQrInput').value)"
                 class="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-xl">
@@ -493,7 +493,7 @@
       </div>
       <h3 class="font-display text-xl font-bold text-slate-900">Appointment Request Received</h3>
       <p class="text-xs text-slate-500 mt-1">
-        Thank you, <span id="confName" class="font-semibold text-slate-800"></span>! Ipakita ang QR code na ito pagdating sa clinic.
+        Thank you, <span id="confName" class="font-semibold text-slate-800"></span>! Please present this QR code upon arriving at the clinic.
       </p>
 
       <!-- QR Code Container -->
@@ -562,7 +562,7 @@
   </footer>
 
   <script>
-    // PALITAN ITO NG IYONG BAGONG DEPLOYED GOOGLE APPS SCRIPT V2 WEB APP URL
+    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT V2 WEB APP URL
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb6i-TZYDGQmoP8xBJqiI5zdq_kWh_vGVBxHyVChwqudZfWFob-nctj5c3GZ0TEbCDdw/exec";
 
     const DEFAULT_SLOTS = [
@@ -770,7 +770,7 @@
           const resJson = await response.json();
 
           if (resJson.status !== "success") {
-            alert(resJson.message || "Hindi naisave ang booking.");
+            alert(resJson.message || "Unable to save your booking. Please try again.");
             loadAvailableSlots(payload.preferredDate, "preferredTime", "slotStatusBadge");
             return;
           }
@@ -795,7 +795,7 @@
         document.querySelectorAll(".service-card").forEach(el => el.classList.remove("selected"));
         loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
       } catch (err) {
-        alert("May problema sa connection. Pakisubukan ulit o tumawag sa 0917-123-4567.");
+        alert("Connection error. Please try again or call 0917-123-4567.");
       } finally {
         submitBtn.disabled = false;
         btnText.textContent = "Confirm Appointment Request";
@@ -807,7 +807,7 @@
       document.getElementById("confName").textContent = booking.fullName;
       document.getElementById("confBookingId").textContent = booking.bookingId;
       document.getElementById("confService").textContent = booking.service;
-      document.getElementById("confSchedule").textContent = `${booking.preferredDate} at ${booking.preferredTime}`;
+      document.getElementById("confSchedule").textContent = `${formatRegularDate(booking.preferredDate)} at ${formatRegularTime(booking.preferredTime)}`;
       document.getElementById("confPhone").textContent = booking.mobileNumber;
 
       const qrContainer = document.getElementById("modalQrCode");
@@ -849,7 +849,7 @@
 
     async function fetchCustomerBookings(query) {
       const listEl = document.getElementById("customerBookingsList");
-      listEl.innerHTML = `<p class="text-sm text-slate-500">Hinahanap ang iyong appointments...</p>`;
+      listEl.innerHTML = `<p class="text-sm text-slate-500">Searching for your appointments...</p>`;
 
       let bookings = JSON.parse(localStorage.getItem("mca_my_bookings") || "[]");
 
@@ -866,7 +866,7 @@
       }
 
       if (!bookings.length) {
-        listEl.innerHTML = `<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-600">Walang nakitang booking para sa <strong>${escapeHtml(query)}</strong>.</div>`;
+        listEl.innerHTML = `<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-600">No appointments found for <strong>${escapeHtml(query)}</strong>.</div>`;
         return;
       }
 
@@ -889,12 +889,12 @@
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${escapeHtml(b.status)}</span>
               </div>
               <h3 class="font-display font-bold text-slate-900 text-base">${escapeHtml(b.service)}</h3>
-              <p class="text-sm text-slate-700">📅 <strong>${escapeHtml(b.preferredDate)}</strong> · ⏰ <strong>${escapeHtml(b.preferredTime)}</strong></p>
+              <p class="text-sm text-slate-700">📅 <strong>${escapeHtml(formatRegularDate(b.preferredDate))}</strong> · ⏰ <strong>${escapeHtml(formatRegularTime(b.preferredTime))}</strong></p>
               <p class="text-xs text-slate-500">Patient: ${escapeHtml(b.fullName)} (${escapeHtml(b.mobileNumber)})</p>
 
               ${(!isCancelled && !isCompleted) ? `
                 <div class="pt-2 flex flex-wrap gap-2">
-                  <button type="button" onclick="openReschedModal('${escapeHtml(b.bookingId)}', '${escapeHtml(b.preferredDate)}')"
+                  <button type="button" onclick="openReschedModal('${escapeHtml(b.bookingId)}', '${escapeHtml(normalizeIsoDate(b.preferredDate))}')"
                     class="bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
                     Reschedule
                   </button>
@@ -933,7 +933,8 @@
       document.getElementById("reschedBookingIdLabel").textContent = bookingId;
       const dInput = document.getElementById("reschedDate");
       dInput.setAttribute("min", today);
-      dInput.value = currentDate >= today ? currentDate : today;
+      const cleanDate = normalizeIsoDate(currentDate);
+      dInput.value = cleanDate >= today ? cleanDate : today;
       loadAvailableSlots(dInput.value, "reschedTime", null);
 
       const modal = document.getElementById("rescheduleModal");
@@ -980,7 +981,7 @@
           loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
         }
       } catch (err) {
-        alert("Hindi ma-reschedule habang offline.");
+        alert("Unable to reschedule while offline. Please connect to the internet and try again.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Save New Slot";
@@ -988,7 +989,7 @@
     }
 
     async function cancelCustomerBooking(bookingId) {
-      if (!confirm("Sigurado ka bang gusto mong i-cancel ang appointment na ito?")) return;
+      if (!confirm("Are you sure you want to cancel this appointment?")) return;
 
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
@@ -1002,7 +1003,7 @@
         if (q) fetchCustomerBookings(q);
         loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
       } catch (err) {
-        alert("Kailangan ng internet connection para mag-cancel.");
+        alert("An internet connection is required to cancel an appointment.");
       }
     }
 
@@ -1017,7 +1018,7 @@
 
     async function loadAdminBookings(isInitialUnlock = false) {
       if (!isApiConfigured()) {
-        alert("Ilagay muna ang GOOGLE_SCRIPT_URL sa index.html.");
+        alert("Please configure GOOGLE_SCRIPT_URL in index.html first.");
         return;
       }
 
@@ -1037,7 +1038,7 @@
         }
         renderAdminTable();
       } catch (err) {
-        alert("Hindi ma-load ang admin records.");
+        alert("Unable to load staff records. Please check your internet connection.");
       }
     }
 
@@ -1052,7 +1053,7 @@
           b.mobileNumber.toLowerCase().includes(search) ||
           b.bookingId.toLowerCase().includes(search) ||
           b.service.toLowerCase().includes(search);
-        const matchesDate = !dateFilter || b.preferredDate === dateFilter;
+        const matchesDate = !dateFilter || normalizeIsoDate(b.preferredDate) === dateFilter;
         const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
         return matchesSearch && matchesDate && matchesStatus;
       });
@@ -1061,7 +1062,7 @@
       const tbody = document.getElementById("adminTableBody");
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Walang tugmang bookings.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No matching bookings found.</td></tr>`;
         return;
       }
 
@@ -1074,8 +1075,8 @@
           </td>
           <td class="py-3 px-4 text-xs text-slate-700">${escapeHtml(b.service)}</td>
           <td class="py-3 px-4 text-xs">
-            <div class="font-medium text-slate-900">${escapeHtml(b.preferredDate)}</div>
-            <div class="text-slate-500">${escapeHtml(b.preferredTime)}</div>
+            <div class="font-medium text-slate-900">${escapeHtml(formatRegularDate(b.preferredDate))}</div>
+            <div class="text-slate-500">${escapeHtml(formatRegularTime(b.preferredTime))}</div>
           </td>
           <td class="py-3 px-4">
             <select onchange="updateBookingStatus('${escapeHtml(b.bookingId)}', this.value)"
@@ -1164,6 +1165,62 @@
       } catch (err) {
         alert("Check-in error.");
       }
+    }
+
+    // ==================== REGULAR DATE & TIME FORMATTERS ====================
+    function normalizeIsoDate(raw) {
+      const s = String(raw || "").replace(/^'/, "").trim();
+      if (!s) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      return s;
+    }
+
+    function formatRegularDate(raw) {
+      const iso = normalizeIsoDate(raw);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        });
+      }
+      return String(raw || "").replace(/^'/, "").trim();
+    }
+
+    function formatRegularTime(raw) {
+      const s = String(raw || "").replace(/^'/, "").trim();
+      if (!s) return "";
+      if (/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(s)) {
+        return s.toUpperCase();
+      }
+      if (s.includes("T")) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return d.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          });
+        }
+      }
+      const hm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (hm) {
+        let h = parseInt(hm[1], 10);
+        const min = hm[2];
+        const ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return `${h}:${min} ${ampm}`;
+      }
+      return s;
     }
 
     function escapeHtml(str) {

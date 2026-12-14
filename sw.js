@@ -1,4 +1,4 @@
-const CACHE_NAME = "dental-clinic-pwa-v2";
+const CACHE_NAME = "dental-clinic-pwa-v3";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -28,7 +28,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
 
-  // Huwag i-cache ang Google Apps Script API calls
+  // Do not cache Google Apps Script API calls
   if (url.includes("script.google.com") || event.request.method !== "GET") {
     return;
   }
