@@ -407,6 +407,7 @@
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Clinic Operations</span>
               <h2 class="font-display text-2xl font-bold text-slate-900">Bookings & QR Check-In</h2>
+              <p id="lastSyncIndicator" class="text-xs text-slate-500 mt-1">Last synced: Not synced yet</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="toggleQrScanner()" id="scanQrBtn"
@@ -417,9 +418,9 @@
                 class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
                 ⚙️ Settings
               </button>
-              <button type="button" onclick="loadAdminBookings()"
+              <button type="button" onclick="manualSyncAdminBookings()" id="syncNowBtn"
                 class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
-                ↻ Refresh
+                ↻ Sync now
               </button>
               <button type="button" onclick="window.print()"
                 class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
@@ -771,6 +772,7 @@
       } else if (view === "admin") {
         document.getElementById("viewAdmin").classList.remove("hidden");
         document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+        updateLastSyncedIndicator();
       }
     }
 
@@ -1127,9 +1129,9 @@
       loadAdminBookings(true);
     }
 
-    async function loadAdminBookings(isInitialUnlock = false) {
+    async function loadAdminBookings(isInitialUnlock = false, isSilentAuto = false) {
       if (!isApiConfigured()) {
-        alert("Please configure GOOGLE_SCRIPT_URL in index.html first.");
+        if (!isSilentAuto) alert("Please configure GOOGLE_SCRIPT_URL in index.html first.");
         return;
       }
 
@@ -1137,20 +1139,23 @@
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=admin&pin=${encodeURIComponent(adminPinSession)}`);
         const data = await res.json();
         if (data.status !== "success") {
-          alert(data.message || "Invalid Admin PIN.");
+          if (!isSilentAuto) alert(data.message || "Invalid Admin PIN.");
           adminPinSession = "";
           return;
         }
 
         adminAllBookings = data.bookings || [];
         hasSettingsPasswordFlag = Boolean(data.hasSettingsPassword);
+        updateLastSyncedIndicator(new Date().toISOString());
         if (isInitialUnlock) {
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
         }
         renderAdminTable();
       } catch (err) {
-        alert("Unable to load admin records. Please check your internet connection.");
+        if (!isSilentAuto) {
+          alert("Unable to load admin records. Please check your internet connection.");
+        }
       }
     }
 
@@ -1276,6 +1281,67 @@
         }
       } catch (err) {
         alert("Check-in error.");
+      }
+    }
+
+    // ==================== MANUAL SYNC & LAST SYNCED INDICATOR ====================
+    let lastSyncedAtIso = localStorage.getItem("dc_admin_last_synced_iso") || "";
+
+    function formatLastSyncedLabel(isoStr) {
+      if (!isoStr) return "Last synced: Not synced yet";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "Last synced: Not synced yet";
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterdayStart = new Date(todayStart);
+      yesterdayStart.setDate(todayStart.getDate() - 1);
+      const targetDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+      const timePart = d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+
+      if (targetDayStart.getTime() === todayStart.getTime()) {
+        return `Last synced: Today, ${timePart}`;
+      }
+      if (targetDayStart.getTime() === yesterdayStart.getTime()) {
+        return `Last synced: Yesterday, ${timePart}`;
+      }
+      const datePart = d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      return `Last synced: ${datePart}, ${timePart}`;
+    }
+
+    function updateLastSyncedIndicator(isoStr) {
+      if (isoStr) {
+        lastSyncedAtIso = isoStr;
+        localStorage.setItem("dc_admin_last_synced_iso", isoStr);
+      }
+      const el = document.getElementById("lastSyncIndicator");
+      if (el) {
+        el.textContent = formatLastSyncedLabel(lastSyncedAtIso);
+      }
+    }
+
+    async function manualSyncAdminBookings() {
+      const btn = document.getElementById("syncNowBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "↻ Syncing...";
+      }
+      try {
+        await loadAdminBookings(false, false);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "↻ Sync now";
+        }
       }
     }
 
