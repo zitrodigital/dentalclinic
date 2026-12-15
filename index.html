@@ -486,6 +486,7 @@
                   <th class="py-3 px-4">Service</th>
                   <th class="py-3 px-4">Schedule</th>
                   <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
@@ -541,6 +542,21 @@
         </button>
       </div>
     </div>
+  </div>
+
+    <!-- ==================== FULLSCREEN QR LIGHTBOX MODAL ==================== -->
+  <div id="fullscreenQrModal" onclick="closeFullscreenQr()" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-white p-6 text-center select-none">
+    <div class="w-full max-w-md flex items-center justify-between mb-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Check-In Pass</span>
+      <button type="button" onclick="closeFullscreenQr()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl">
+        ✕ Close
+      </button>
+    </div>
+    <p id="fsQrPatientName" class="font-display text-xl font-bold text-slate-900"></p>
+    <p id="fsQrServiceInfo" class="text-xs text-slate-500 mt-0.5 mb-5"></p>
+    <div id="fsQrContainer" onclick="event.stopPropagation()" class="p-4 bg-white rounded-3xl border-2 border-slate-200 shadow-lg flex items-center justify-center"></div>
+    <p id="fsQrBookingId" class="mt-4 font-mono text-lg font-bold text-brand-700 tracking-wider"></p>
+    <p class="mt-2 text-xs text-slate-400">Tap anywhere outside the QR code to close</p>
   </div>
 
   <!-- ==================== RESCHEDULE MODAL ==================== -->
@@ -1027,10 +1043,13 @@
               ` : ""}
             </div>
 
-            <div class="flex flex-col items-center justify-center bg-white p-3 rounded-2xl border border-slate-200 shrink-0 self-start">
+            <button type="button"
+              onclick="openFullscreenQr('${escapeHtml(b.bookingId)}', '${escapeHtml(b.fullName)}', '${escapeHtml(b.service)} · ${escapeHtml(formatRegularDate(b.preferredDate))} ${escapeHtml(formatRegularTime(b.preferredTime))}')"
+              title="Tap to enlarge QR code"
+              class="flex flex-col items-center justify-center bg-white hover:bg-brand-50/50 active:scale-95 p-3 rounded-2xl border border-slate-200 hover:border-brand-300 transition shrink-0 self-start cursor-pointer">
               <div id="cust-qr-${idx}"></div>
-              <span class="text-[10px] text-slate-500 mt-1.5 font-medium">Staff Check-in QR</span>
-            </div>
+              <span class="text-[10px] text-brand-700 mt-1.5 font-semibold">🔍 Tap to Enlarge QR</span>
+            </button>
           </div>
         `;
       }).join("");
@@ -1167,6 +1186,13 @@
       }
     }
 
+    const STATUS_SORT_ORDER = {
+      "Completed": 1,
+      "Pending": 2,
+      "Confirmed": 3,
+      "Cancelled": 4
+    };
+
     function renderAdminTable() {
       const search = document.getElementById("adminSearchInput").value.trim().toLowerCase();
       const dateFilter = document.getElementById("adminDateFilter").value;
@@ -1183,15 +1209,24 @@
         return matchesSearch && matchesDate && matchesStatus;
       });
 
-      document.getElementById("adminCountBadge").textContent = `${filtered.length} booking(s)`;
+      // Auto-arrange: 1. Completed -> 2. Pending -> 3. Confirmed -> 4. Cancelled
+      const sorted = filtered.slice().reverse().sort((a, b) => {
+        const rankA = STATUS_SORT_ORDER[a.status] || 99;
+        const rankB = STATUS_SORT_ORDER[b.status] || 99;
+        return rankA - rankB;
+      });
+
+      document.getElementById("adminCountBadge").textContent = `${sorted.length} booking(s)`;
       const tbody = document.getElementById("adminTableBody");
 
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No matching bookings found.</td></tr>`;
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No matching bookings found.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.slice().reverse().map(b => `
+      tbody.innerHTML = sorted.map(b => {
+        const canDelete = b.status === "Completed" || b.status === "Cancelled";
+        return `
         <tr class="hover:bg-slate-50/80">
           <td class="py-3 px-4 font-mono text-xs font-semibold text-brand-700">${escapeHtml(b.bookingId)}</td>
           <td class="py-3 px-4">
@@ -1211,8 +1246,68 @@
               ).join("")}
             </select>
           </td>
+          <td class="py-3 px-4 text-right">
+            ${canDelete ? `
+              <button type="button" onclick="deleteAdminBooking('${escapeHtml(b.bookingId)}', '${escapeHtml(b.fullName)}', '${escapeHtml(b.status)}')"
+                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
+                🗑 Delete
+              </button>
+            ` : `<span class="text-[11px] text-slate-300">—</span>`}
+          </td>
         </tr>
-      `).join("");
+      `}).join("");
+    }
+
+    async function deleteAdminBooking(bookingId, fullName, status) {
+      if (!confirm(`Delete ${status} booking of ${fullName} (${bookingId})?\n\nThis will remove the record from Google Sheets permanently.`)) {
+        return;
+      }
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            pin: adminPinSession,
+            bookingId: bookingId
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          loadAdminBookings();
+        } else {
+          alert(data.message || "Unable to delete booking.");
+        }
+      } catch (err) {
+        alert("Failed to delete booking. Please check your internet connection.");
+      }
+    }
+
+    function openFullscreenQr(bookingId, fullName, serviceInfo) {
+      document.getElementById("fsQrPatientName").textContent = fullName;
+      document.getElementById("fsQrServiceInfo").textContent = serviceInfo;
+      document.getElementById("fsQrBookingId").textContent = bookingId;
+
+      const container = document.getElementById("fsQrContainer");
+      container.innerHTML = "";
+      const qrSize = Math.min(window.innerWidth - 80, window.innerHeight - 260, 340);
+      new QRCode(container, {
+        text: bookingId,
+        width: Math.max(qrSize, 220),
+        height: Math.max(qrSize, 220),
+        colorDark: "#0f172a",
+        colorLight: "#ffffff"
+      });
+
+      const modal = document.getElementById("fullscreenQrModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeFullscreenQr() {
+      const modal = document.getElementById("fullscreenQrModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     async function updateBookingStatus(bookingId, newStatus) {
