@@ -467,10 +467,6 @@
                 class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
                 ⚙️ Admin Settings
               </button>
-              <button type="button" onclick="openMultiBranchModal()"
-                class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
-                🏢 Branches (Pro)
-              </button>
               <button type="button" onclick="manualSyncAdminBookings()" id="syncNowBtn"
                 class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
                 ↻ Sync now
@@ -794,19 +790,19 @@
     </div>
   </div>
 
-  <!-- ==================== 5X TAP CONTROL HUB MODAL (DUAL SETTINGS GATE) ==================== -->
+  <!-- ==================== 5X TAP CONTROL HUB MODAL (ZITRO DIGITAL) ==================== -->
   <div id="controlHubModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between mb-4">
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-700">System Access</span>
-          <h3 class="font-display text-xl font-bold text-slate-900">Choose Control Panel</h3>
+          <h3 class="font-display text-xl font-bold text-slate-900">Zitro Digital</h3>
         </div>
         <button type="button" onclick="closeControlHubModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
       <div class="space-y-3">
-        <!-- Option 1: Admin Dashboard & Standard Settings -->
+        <!-- Option 1: Admin Dashboard & Settings -->
         <button type="button" onclick="closeControlHubModal(); switchView('admin');"
           class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg shrink-0">
@@ -818,51 +814,51 @@
           </div>
         </button>
 
-        <!-- Option 2: Multi-Branch Settings (Premium Account) -->
+        <!-- Option 2: Zitro Digital Branch Configuration -->
         <button type="button" onclick="closeControlHubModal(); openMultiBranchModal();"
-          class="w-full text-left p-4 rounded-2xl border border-indigo-200 bg-indigo-50/30 hover:border-indigo-400 hover:bg-indigo-50/70 transition flex items-start gap-3.5">
-          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shrink-0">
-            🏢
+          class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg shrink-0">
+            🛠️
           </div>
           <div class="flex-1">
             <div class="flex items-center justify-between gap-2">
-              <p class="font-display font-bold text-slate-900 text-sm">Multi-Branch Settings</p>
-              <span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-600 text-white px-2 py-0.5 rounded-full">Premium</span>
+              <p class="font-display font-bold text-slate-900 text-sm">Zitro Digital</p>
+              <span class="text-[10px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">System</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Add, edit, or delete clinic branches & addresses (requires Premium password).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Manage clinic branches and system configuration (requires access password).</p>
           </div>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== PREMIUM MULTI-BRANCH SETTINGS MODAL ==================== -->
+  <!-- ==================== ZITRO DIGITAL CONFIGURATION MODAL ==================== -->
   <div id="multiBranchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">Premium Feature</span>
-            <span id="premiumQuotaBadge" class="hidden text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full">Quota: 1</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Zitro Digital</span>
+            <span id="premiumQuotaBadge" class="hidden text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded-full">Limit: 1</span>
           </div>
-          <h3 class="font-display text-xl font-bold text-slate-900 mt-0.5">Multi-Branch Manager</h3>
+          <h3 class="font-display text-xl font-bold text-slate-900 mt-0.5">Branch & System Setup</h3>
         </div>
         <button type="button" onclick="closeMultiBranchModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
-      <!-- Step 1: Separate Password Gate (Verified by Apps Script / Owner Control) -->
+      <!-- Step 1: Separate Password Gate -->
       <form id="multiBranchUnlockForm" onsubmit="verifyMultiBranchAccess(event)" class="mt-5 space-y-4">
-        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
-          <strong>Premium Account Required:</strong> Enter the <strong>Multi-Branch License Password</strong> provided by the system administrator to add, edit, or remove clinic branches.
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          <strong>Authorized Access Only:</strong> Enter the <strong>Zitro Digital Access Password</strong> to manage clinic branches and system settings.
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Multi-Branch Password</label>
-          <input type="password" id="multiBranchPassInput" autocomplete="off" placeholder="Enter Multi-Branch Password..." required
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-indigo-600 focus:outline-none" />
+          <label class="block text-xs font-medium text-slate-700 mb-1">Access Password</label>
+          <input type="password" id="multiBranchPassInput" autocomplete="off" placeholder="Enter Access Password..." required
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-brand-600 focus:outline-none" />
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeMultiBranchModal()" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-medium">Cancel</button>
-          <button type="submit" id="multiBranchUnlockBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium">Verify & Unlock</button>
+          <button type="submit" id="multiBranchUnlockBtn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-medium">Verify & Unlock</button>
         </div>
       </form>
 
@@ -871,7 +867,7 @@
         <!-- Add / Edit Branch Form -->
         <form onsubmit="submitBranchForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
-            <p id="branchFormModeTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-700">+ Add Clinic Branch</p>
+            <p id="branchFormModeTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add Clinic Branch</p>
             <button type="button" id="cancelEditBranchBtn" onclick="resetBranchForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
               Cancel Edit
             </button>
@@ -882,18 +878,18 @@
             <div>
               <label class="block text-xs font-medium text-slate-700 mb-1">Branch Name <span class="text-rose-500">*</span></label>
               <input type="text" id="mbNameInput" placeholder="e.g., Antipolo Branch" required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none" />
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-700 mb-1">Branch Address / Landmark</label>
               <input type="text" id="mbAddressInput" placeholder="e.g., 2F Sumulong Hwy, Mayamot, Antipolo"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none" />
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
             </div>
           </div>
 
           <div class="flex justify-end">
             <button type="submit" id="saveBranchSubmitBtn"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+              class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
               Save Branch
             </button>
           </div>
@@ -957,7 +953,7 @@
       }
     }
 
-    // Hidden 5-tap gesture on the clinic logo/header to open Dual Control Center (Admin vs Premium Multi-Branch)
+    // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub
     function handleBrandTap(e) {
       e.preventDefault();
       switchView("home");
@@ -1390,7 +1386,7 @@
       const pass = document.getElementById("multiBranchPassInput").value.trim();
       if (!pass) return;
       if (!isApiConfigured() || !navigator.onLine) {
-        alert("Internet connection and configured Apps Script URL are required to verify Multi-Branch access.");
+        alert("Internet connection and configured Apps Script URL are required to verify branch access.");
         return;
       }
 
@@ -1413,17 +1409,17 @@
           allowedMaxBranches = Number(data.maxBranches || 1);
           const quotaBadge = document.getElementById("premiumQuotaBadge");
           if (quotaBadge) {
-            quotaBadge.textContent = `Plan Limit: ${allowedMaxBranches} ${allowedMaxBranches === 1 ? "branch" : "branches"}`;
+            quotaBadge.textContent = `Limit: ${allowedMaxBranches} ${allowedMaxBranches === 1 ? "branch" : "branches"}`;
             quotaBadge.classList.remove("hidden");
           }
           document.getElementById("multiBranchUnlockForm").classList.add("hidden");
           document.getElementById("multiBranchEditorPanel").classList.remove("hidden");
           renderMultiBranchCrudList();
         } else {
-          alert(data.message || "Invalid Multi-Branch Password or inactive subscription.");
+          alert(data.message || "Invalid access password.");
         }
       } catch (err) {
-        alert("Unable to verify Multi-Branch access right now.");
+        alert("Unable to verify branch access right now.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Verify & Unlock";
@@ -1471,7 +1467,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="startEditBranch('${escapeHtml(br.branchId)}')"
-              class="bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
+              class="bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
               ✏️ Edit
             </button>
             ${clinicBranchesList.length > 1 ? `
@@ -1503,7 +1499,7 @@
         }
       } else {
         if (updatedBranches.length >= allowedMaxBranches) {
-          alert(`Branch limit reached (${allowedMaxBranches} max). Contact your system provider to upgrade your branch quota.`);
+          alert(`Branch limit reached (${allowedMaxBranches} max). Contact Zitro Digital to update your branch limit.`);
           return;
         }
         const newId = "BR-" + Date.now().toString().slice(-5);
@@ -1691,11 +1687,6 @@
         opt.textContent = slot;
         selectEl.appendChild(opt);
       });
-
-      if (badgeEl) {
-        badgeEl.textContent = `${available.length} slots open`;
-        badgeEl.className = "text-[11px] font-medium text-emerald-600";
-      }
     }
 
 
@@ -2085,7 +2076,7 @@
 
           if (resJson.status !== "success") {
             alert(resJson.message || "Unable to save your booking. Please try again.");
-            loadAvailableSlots(payload.preferredDate, "preferredTime", "slotStatusBadge");
+            loadAvailableSlots(payload.preferredDate, "preferredTime");
             return;
           }
           bookingResult = resJson.booking;
@@ -2255,7 +2246,7 @@
       dInput.setAttribute("min", today);
       const cleanDate = normalizeIsoDate(currentDate);
       dInput.value = cleanDate >= today ? cleanDate : today;
-      loadAvailableSlots(dInput.value, "reschedTime", null);
+      loadAvailableSlots(dInput.value, "reschedTime");
 
       const modal = document.getElementById("rescheduleModal");
       modal.classList.remove("hidden");
@@ -2264,7 +2255,7 @@
 
     function loadReschedSlots() {
       const d = document.getElementById("reschedDate").value;
-      loadAvailableSlots(d, "reschedTime", null);
+      loadAvailableSlots(d, "reschedTime");
     }
 
     function closeReschedModal() {
@@ -2970,8 +2961,6 @@
         }
       }
     });
-
-
   </script>
 </body>
 </html>
