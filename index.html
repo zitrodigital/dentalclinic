@@ -321,10 +321,7 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="preferredTime" class="block text-sm font-medium text-slate-700">Available Time Slots <span class="text-rose-500">*</span></label>
-                  <span id="slotStatusBadge" class="text-[11px] font-medium text-brand-700">Checking slots...</span>
-                </div>
+                <label for="preferredTime" class="block text-sm font-medium text-slate-700 mb-1.5">Available Time Slots <span class="text-rose-500">*</span></label>
                 <select id="preferredTime" name="preferredTime" required
                   class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
                   <option value="" disabled selected>Select available time...</option>
@@ -899,7 +896,7 @@
     dateInput.value = today;
 
     dateInput.addEventListener("change", () => {
-      loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
+      loadAvailableSlots(dateInput.value, "preferredTime");
       updateBookingSummary();
     });
     document.getElementById("preferredTime").addEventListener("change", updateBookingSummary);
@@ -907,7 +904,7 @@
       selectedServiceValue = e.target.value;
       refreshSelectedCardStates();
     });
-    loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
+    loadAvailableSlots(today, "preferredTime");
     const DEFAULT_SERVICES_FALLBACK = [
       {
         serviceId: "SRV-001",
@@ -972,12 +969,10 @@
     let currentServicesPage = 0;
     fetchClinicServicesFromBackend();
 
-    async function loadAvailableSlots(dateStr, selectId, badgeId) {
+    async function loadAvailableSlots(dateStr, selectId) {
       const selectEl = document.getElementById(selectId);
-      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
 
       selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
-      if (badgeEl) badgeEl.textContent = "Checking availability...";
 
       let available = [...DEFAULT_SLOTS];
 
@@ -1001,10 +996,6 @@
         opt.selected = true;
         opt.textContent = "Fully booked on this date — pick another date";
         selectEl.appendChild(opt);
-        if (badgeEl) {
-          badgeEl.textContent = "0 slots left";
-          badgeEl.className = "text-[11px] font-medium text-rose-600";
-        }
         return;
       }
 
@@ -1417,7 +1408,7 @@
         this.reset();
         dateInput.value = today;
         document.querySelectorAll(".service-card").forEach(el => el.classList.remove("selected"));
-        loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
+        loadAvailableSlots(today, "preferredTime");
       } catch (err) {
         alert("Connection error. Please try again or call 0917-123-4567.");
       } finally {
@@ -1605,7 +1596,7 @@
           closeReschedModal();
           const q = document.getElementById("lookupInput").value.trim();
           if (q) fetchCustomerBookings(q);
-          loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
+          loadAvailableSlots(dateInput.value, "preferredTime");
         }
       } catch (err) {
         alert("Unable to reschedule while offline. Please connect to the internet and try again.");
@@ -1628,7 +1619,7 @@
         alert(data.message);
         const q = document.getElementById("lookupInput").value.trim();
         if (q) fetchCustomerBookings(q);
-        loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge");
+        loadAvailableSlots(dateInput.value, "preferredTime");
       } catch (err) {
         alert("An internet connection is required to cancel an appointment.");
       }
