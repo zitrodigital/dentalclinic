@@ -62,6 +62,22 @@
       background-color: #f0f9ff;
       box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
     }
+    .services-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .services-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .services-carousel-page {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+    }
     @media print {
       body * { visibility: hidden; }
       #printableReport, #printableReport * { visibility: visible; }
@@ -187,7 +203,7 @@
       </div>
     </section>
 
-    <!-- Services Section -->
+    <!-- Services Section (4 Cards per Page · Swipe Right/Left for More) -->
     <section id="services" class="pb-12 px-4 sm:px-6">
       <div class="max-w-5xl mx-auto">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
@@ -195,76 +211,29 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1 · Select Treatment</span>
             <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Dental Services & Rates</h2>
           </div>
-          <p class="text-sm text-slate-500">Tap a service below to auto-fill your appointment form.</p>
+          <div class="flex items-center justify-between sm:justify-end gap-3">
+            <p class="text-xs sm:text-sm text-slate-500">Swipe sideways or tap arrows to view more services.</p>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="servicesGrid">
-          <button type="button" onclick="selectService('Teeth Cleaning (₱800 · 30 mins)', this)"
-            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Teeth Cleaning</h3>
-                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱800</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="font-medium">⏱ 30 Minutes</span>
-              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
-            </div>
+        <!-- Horizontal Swipeable Track (each slide holds up to 4 cards in 2x2 grid) -->
+        <div id="servicesCarouselTrack" onscroll="handleServicesCarouselScroll()" class="services-carousel-track gap-4"></div>
+
+        <!-- Carousel Pagination Controls -->
+        <div id="servicesPaginationBar" class="mt-5 flex items-center justify-between gap-3">
+          <button type="button" id="servicesPrevBtn" onclick="scrollServicesPage(-1)"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition">
+            ← Previous
           </button>
 
-          <button type="button" onclick="selectService('Tooth Extraction (₱1,200 · 45 mins)', this)"
-            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Tooth Extraction</h3>
-                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱1,200</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                Safe, painless removal of damaged or problematic teeth with local anesthesia and aftercare guide.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="font-medium">⏱ 45 Minutes</span>
-              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
-            </div>
-          </button>
+          <div class="flex flex-col items-center gap-1.5">
+            <div id="servicesPageDots" class="flex items-center gap-1.5"></div>
+            <span id="servicesPageLabel" class="text-[11px] font-medium text-slate-500">Page 1 of 2</span>
+          </div>
 
-          <button type="button" onclick="selectService('Braces Consultation (₱500 · 30 mins)', this)"
-            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Braces Consultation</h3>
-                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱500</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                Full bite assessment, orthodontic treatment roadmap, and flexible installment plan options.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="font-medium">⏱ 30 Minutes</span>
-              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
-            </div>
-          </button>
-
-          <button type="button" onclick="selectService('Root Canal (₱4,500 · 60 mins)', this)"
-            class="service-card text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">Root Canal</h3>
-                <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">₱4,500</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                Restorative endodontic care to relieve tooth pain and preserve your natural tooth structure.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="font-medium">⏱ 60 Minutes</span>
-              <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
-            </div>
+          <button type="button" id="servicesNextBtn" onclick="scrollServicesPage(1)"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-brand-700 border border-brand-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition">
+            Next 4 →
           </button>
         </div>
       </div>
@@ -421,6 +390,10 @@
               <button type="button" onclick="toggleQrScanner()" id="scanQrBtn"
                 class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
                 📷 Scan Patient QR
+              </button>
+              <button type="button" onclick="openManageServicesModal()"
+                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                🦷 Manage Services
               </button>
               <button type="button" onclick="openSettingsModal()"
                 class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
@@ -655,6 +628,73 @@
     </div>
   </div>
 
+  <!-- ==================== MANAGE DENTAL SERVICES MODAL (ADMIN) ==================== -->
+  <div id="manageServicesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Clinic Catalog</span>
+          <h3 class="font-display text-xl font-bold text-slate-900">Manage Dental Services</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Add, edit prices/details, or remove services. Changes sync live to the patient booking page.</p>
+        </div>
+        <button type="button" onclick="closeManageServicesModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 space-y-5 mt-4 flex-1">
+        <!-- Add / Edit Service Form -->
+        <form id="serviceEditorForm" onsubmit="submitServiceForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <p id="serviceFormTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add New Dental Service</p>
+            <button type="button" id="cancelEditServiceBtn" onclick="resetServiceEditorForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
+              Cancel Edit
+            </button>
+          </div>
+          <input type="hidden" id="editServiceId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-1">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Service Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="srvNameInput" placeholder="e.g., Teeth Whitening" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Price <span class="text-rose-500">*</span></label>
+              <input type="text" id="srvPriceInput" placeholder="e.g., ₱3,500" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Duration <span class="text-rose-500">*</span></label>
+              <input type="text" id="srvDurationInput" placeholder="e.g., 60 mins" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Short Description</label>
+            <input type="text" id="srvDescInput" placeholder="Brief explanation shown on the service card..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-600 focus:outline-none" />
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="saveServiceSubmitBtn"
+              class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+              Save Service
+            </button>
+          </div>
+        </form>
+
+        <!-- Current Services List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Active Clinic Services</p>
+            <span id="manageServicesCount" class="text-xs text-slate-500">0 services</span>
+          </div>
+          <div id="adminServicesList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="border-t border-slate-200/80 bg-white py-8 px-4 sm:px-6 text-center text-xs text-slate-500">
     <p class="font-medium text-slate-700">Dental Clinic · Mon – Sat, 9:00 AM – 6:00 PM</p>
@@ -808,6 +848,7 @@
 
     dateInput.addEventListener("change", () => loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge"));
     loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
+    fetchClinicServicesFromBackend();
 
     async function loadAvailableSlots(dateStr, selectId, badgeId) {
       const selectEl = document.getElementById(selectId);
@@ -865,9 +906,357 @@
       }
     }
 
+    const DEFAULT_SERVICES_FALLBACK = [
+      {
+        serviceId: "SRV-001",
+        name: "Teeth Cleaning",
+        price: "₱800",
+        duration: "30 mins",
+        description: "Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains."
+      },
+      {
+        serviceId: "SRV-002",
+        name: "Tooth Extraction",
+        price: "₱1,200",
+        duration: "45 mins",
+        description: "Safe, painless removal of damaged or problematic teeth with local anesthesia and aftercare guide."
+      },
+      {
+        serviceId: "SRV-003",
+        name: "Braces Consultation",
+        price: "₱500",
+        duration: "30 mins",
+        description: "Full bite assessment, orthodontic treatment roadmap, and flexible installment plan options."
+      },
+      {
+        serviceId: "SRV-004",
+        name: "Root Canal",
+        price: "₱4,500",
+        duration: "60 mins",
+        description: "Restorative endodontic care to relieve tooth pain and preserve your natural tooth structure."
+      },
+      {
+        serviceId: "SRV-005",
+        name: "Tooth Filling (Pasta)",
+        price: "₱1,000",
+        duration: "30 mins",
+        description: "Tooth-colored composite restoration to repair cavities and restore natural tooth strength."
+      },
+      {
+        serviceId: "SRV-006",
+        name: "Teeth Whitening",
+        price: "₱3,500",
+        duration: "60 mins",
+        description: "Safe, clinically supervised whitening treatment for a noticeably brighter smile in one visit."
+      },
+      {
+        serviceId: "SRV-007",
+        name: "Dental Crown / Jacket",
+        price: "₱5,000",
+        duration: "60 mins",
+        description: "Custom-fitted protective porcelain or zirconia cap to strengthen cracked or worn teeth."
+      },
+      {
+        serviceId: "SRV-008",
+        name: "Wisdom Tooth Removal",
+        price: "₱4,000",
+        duration: "60 mins",
+        description: "Specialized surgical or simple extraction for impacted or painful third molars."
+      }
+    ];
+
+    let clinicServicesList = JSON.parse(localStorage.getItem("dc_clinic_services") || "null") || [...DEFAULT_SERVICES_FALLBACK];
+    let selectedServiceValue = "";
+    let currentServicesPage = 0;
+
+    function formatServiceOptionValue(srv) {
+      return `${srv.name} (${srv.price} · ${srv.duration})`;
+    }
+
+    function renderClinicServicesUI() {
+      const track = document.getElementById("servicesCarouselTrack");
+      const selectEl = document.getElementById("service");
+      const paginationBar = document.getElementById("servicesPaginationBar");
+      const dotsEl = document.getElementById("servicesPageDots");
+      const pageLabel = document.getElementById("servicesPageLabel");
+
+      if (!track || !selectEl) return;
+
+      const services = clinicServicesList.length ? clinicServicesList : DEFAULT_SERVICES_FALLBACK;
+
+      // 1. Populate Booking Form Dropdown
+      const previousSelected = selectEl.value || selectedServiceValue;
+      selectEl.innerHTML = `<option value="" disabled ${!previousSelected ? "selected" : ""}>Choose a service...</option>`;
+      services.forEach(srv => {
+        const val = formatServiceOptionValue(srv);
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `${srv.name} — ${srv.price} (${srv.duration})`;
+        if (val === previousSelected) {
+          opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+      });
+
+      // 2. Chunk into pages of 4 cards (2x2 grid per swipeable page)
+      const pageSize = 4;
+      const pages = [];
+      for (let i = 0; i < services.length; i += pageSize) {
+        pages.push(services.slice(i, i + pageSize));
+      }
+
+      track.innerHTML = pages.map((group) => `
+        <div class="services-carousel-page grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${group.map(srv => {
+            const optionVal = formatServiceOptionValue(srv);
+            const isSelected = selectedServiceValue === optionVal;
+            return `
+              <button type="button" data-service-val="${escapeHtml(optionVal)}"
+                onclick="selectService('${escapeHtml(optionVal).replace(/'/g, "\'")}', this)"
+                class="service-card ${isSelected ? "selected" : ""} text-left bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between group focus:outline-none">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">${escapeHtml(srv.name)}</h3>
+                    <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">${escapeHtml(srv.price)}</span>
+                  </div>
+                  <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                    ${escapeHtml(srv.description || "Professional dental care tailored to your comfort.")}
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span class="font-medium">⏱ ${escapeHtml(srv.duration)}</span>
+                  <span class="text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform">Select →</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      // 3. Pagination Dots & Buttons
+      const totalPages = pages.length;
+      if (currentServicesPage >= totalPages) currentServicesPage = Math.max(0, totalPages - 1);
+
+      if (totalPages <= 1) {
+        paginationBar.classList.add("hidden");
+      } else {
+        paginationBar.classList.remove("hidden");
+        dotsEl.innerHTML = pages.map((_, idx) => `
+          <button type="button" onclick="goToServicesPage(${idx})" aria-label="Page ${idx + 1}"
+            class="h-2 rounded-full transition-all ${idx === currentServicesPage ? "w-6 bg-brand-600" : "w-2 bg-slate-300 hover:bg-slate-400"}"></button>
+        `).join("");
+        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages} (${services.length} services)`;
+        document.getElementById("servicesPrevBtn").disabled = currentServicesPage === 0;
+        document.getElementById("servicesNextBtn").disabled = currentServicesPage >= totalPages - 1;
+      }
+    }
+
+    function goToServicesPage(pageIdx) {
+      const track = document.getElementById("servicesCarouselTrack");
+      if (!track) return;
+      const slideWidth = track.clientWidth + 16; // includes gap-4 (16px)
+      track.scrollTo({ left: pageIdx * slideWidth, behavior: "smooth" });
+      currentServicesPage = pageIdx;
+      updateServicesPagerState();
+    }
+
+    function scrollServicesPage(delta) {
+      const totalPages = Math.ceil((clinicServicesList.length || 1) / 4);
+      const next = Math.min(Math.max(0, currentServicesPage + delta), totalPages - 1);
+      goToServicesPage(next);
+    }
+
+    function handleServicesCarouselScroll() {
+      const track = document.getElementById("servicesCarouselTrack");
+      if (!track || !track.clientWidth) return;
+      const slideWidth = track.clientWidth + 16;
+      const detectedPage = Math.round(track.scrollLeft / slideWidth);
+      if (detectedPage !== currentServicesPage) {
+        currentServicesPage = detectedPage;
+        updateServicesPagerState();
+      }
+    }
+
+    function updateServicesPagerState() {
+      const totalPages = Math.ceil((clinicServicesList.length || 1) / 4);
+      const dotsEl = document.getElementById("servicesPageDots");
+      const pageLabel = document.getElementById("servicesPageLabel");
+      if (dotsEl) {
+        Array.from(dotsEl.children).forEach((dot, idx) => {
+          dot.className = `h-2 rounded-full transition-all ${idx === currentServicesPage ? "w-6 bg-brand-600" : "w-2 bg-slate-300 hover:bg-slate-400"}`;
+        });
+      }
+      if (pageLabel) {
+        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages} (${clinicServicesList.length} services)`;
+      }
+      const prevBtn = document.getElementById("servicesPrevBtn");
+      const nextBtn = document.getElementById("servicesNextBtn");
+      if (prevBtn) prevBtn.disabled = currentServicesPage === 0;
+      if (nextBtn) nextBtn.disabled = currentServicesPage >= totalPages - 1;
+    }
+
+    async function fetchClinicServicesFromBackend() {
+      renderClinicServicesUI();
+      if (!isApiConfigured() || !navigator.onLine) return;
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=services`);
+        const data = await res.json();
+        if (data.status === "success" && Array.isArray(data.services) && data.services.length > 0) {
+          clinicServicesList = data.services;
+          localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+          renderClinicServicesUI();
+        }
+      } catch (err) {
+        console.warn("Services fetch fallback:", err);
+      }
+    }
+
+    // ==================== ADMIN MANAGE SERVICES MODAL ====================
+    function openManageServicesModal() {
+      resetServiceEditorForm();
+      renderAdminServicesList();
+      const modal = document.getElementById("manageServicesModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeManageServicesModal() {
+      const modal = document.getElementById("manageServicesModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function resetServiceEditorForm() {
+      document.getElementById("editServiceId").value = "";
+      document.getElementById("srvNameInput").value = "";
+      document.getElementById("srvPriceInput").value = "";
+      document.getElementById("srvDurationInput").value = "";
+      document.getElementById("srvDescInput").value = "";
+      document.getElementById("serviceFormTitle").textContent = "+ Add New Dental Service";
+      document.getElementById("saveServiceSubmitBtn").textContent = "Add Service";
+      document.getElementById("cancelEditServiceBtn").classList.add("hidden");
+    }
+
+    function startEditService(serviceId) {
+      const srv = clinicServicesList.find(s => s.serviceId === serviceId);
+      if (!srv) return;
+      document.getElementById("editServiceId").value = srv.serviceId;
+      document.getElementById("srvNameInput").value = srv.name;
+      document.getElementById("srvPriceInput").value = srv.price;
+      document.getElementById("srvDurationInput").value = srv.duration;
+      document.getElementById("srvDescInput").value = srv.description || "";
+      document.getElementById("serviceFormTitle").textContent = `✏️ Edit Service: ${srv.name}`;
+      document.getElementById("saveServiceSubmitBtn").textContent = "Update Service";
+      document.getElementById("cancelEditServiceBtn").classList.remove("hidden");
+      document.getElementById("srvNameInput").focus();
+    }
+
+    function renderAdminServicesList() {
+      const listEl = document.getElementById("adminServicesList");
+      const countEl = document.getElementById("manageServicesCount");
+      countEl.textContent = `${clinicServicesList.length} service(s)`;
+
+      if (!clinicServicesList.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No services configured yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = clinicServicesList.map(srv => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display font-bold text-slate-900 text-sm">${escapeHtml(srv.name)}</span>
+              <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(srv.price)}</span>
+              <span class="text-xs text-slate-500">· ${escapeHtml(srv.duration)}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-1">${escapeHtml(srv.description || "")}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="startEditService('${escapeHtml(srv.serviceId)}')"
+              class="bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+              ✏️ Edit
+            </button>
+            <button type="button" onclick="deleteClinicService('${escapeHtml(srv.serviceId)}', '${escapeHtml(srv.name).replace(/'/g, "\'")}')"
+              class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+              🗑 Delete
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitServiceForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveServiceSubmitBtn");
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        action: "saveService",
+        pin: adminPinSession,
+        serviceId: document.getElementById("editServiceId").value.trim(),
+        name: document.getElementById("srvNameInput").value.trim(),
+        price: document.getElementById("srvPriceInput").value.trim(),
+        duration: document.getElementById("srvDurationInput").value.trim(),
+        description: document.getElementById("srvDescInput").value.trim()
+      };
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          clinicServicesList = data.services || [];
+          localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+          renderClinicServicesUI();
+          renderAdminServicesList();
+          resetServiceEditorForm();
+        } else {
+          alert(data.message || "Unable to save service.");
+        }
+      } catch (err) {
+        alert("Connection error while saving service.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    async function deleteClinicService(serviceId, serviceName) {
+      if (!confirm(`Delete "${serviceName}" from your clinic services?`)) return;
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "deleteService",
+            pin: adminPinSession,
+            serviceId: serviceId
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          clinicServicesList = data.services || [];
+          localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+          renderClinicServicesUI();
+          renderAdminServicesList();
+        } else {
+          alert(data.message || "Unable to delete service.");
+        }
+      } catch (err) {
+        alert("Connection error while deleting service.");
+      }
+    }
+
     function selectService(serviceValue, cardElement) {
+      selectedServiceValue = serviceValue;
       document.querySelectorAll(".service-card").forEach(el => el.classList.remove("selected"));
-      cardElement.classList.add("selected");
+      if (cardElement) cardElement.classList.add("selected");
       document.getElementById("service").value = serviceValue;
       document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -1172,6 +1561,11 @@
         }
 
         adminAllBookings = data.bookings || [];
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          clinicServicesList = data.services;
+          localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+          renderClinicServicesUI();
+        }
         hasSettingsPasswordFlag = Boolean(data.hasSettingsPassword);
         updateLastSyncedIndicator(new Date().toISOString());
         if (isInitialUnlock) {
