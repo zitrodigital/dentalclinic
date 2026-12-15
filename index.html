@@ -1024,13 +1024,8 @@
     const DEFAULT_BRANCHES_FALLBACK = [
       {
         branchId: "BR-MAIN",
-        name: "Main Clinic — Ortigas",
+        name: "Main Clinic",
         address: "2F Wellness Plaza, Ortigas Ave."
-      },
-      {
-        branchId: "BR-02",
-        name: "Satellite Clinic — Antipolo",
-        address: "Marcos Hwy, Brgy. Mayamot, Antipolo"
       }
     ];
 
@@ -1039,13 +1034,26 @@
       "SRV-005", "SRV-006", "SRV-007", "SRV-008"
     ];
 
-    // Map of branchId -> array of offered serviceIds
+    // Default single-branch setup includes all services; additional branches can be added in Settings
     const DEFAULT_BRANCH_SERVICES = {
-      "BR-MAIN": [...ALL_SERVICE_IDS],
-      "BR-02": ["SRV-001", "SRV-002", "SRV-003", "SRV-005"]
+      "BR-MAIN": [...ALL_SERVICE_IDS]
     };
 
     let clinicBranchesList = JSON.parse(localStorage.getItem("dc_clinic_branches") || "null") || [...DEFAULT_BRANCHES_FALLBACK];
+    if (
+      Array.isArray(clinicBranchesList) &&
+      clinicBranchesList.length === 2 &&
+      clinicBranchesList[0]?.branchId === "BR-MAIN" &&
+      clinicBranchesList[1]?.branchId === "BR-02" &&
+      !localStorage.getItem("dc_custom_branches_saved")
+    ) {
+      clinicBranchesList = [...DEFAULT_BRANCHES_FALLBACK];
+      branchServiceMap = { ...DEFAULT_BRANCH_SERVICES };
+      selectedBranchId = "BR-MAIN";
+      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+      localStorage.setItem("dc_selected_branch_id", selectedBranchId);
+    }
     let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
     let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
 
@@ -1189,8 +1197,34 @@
       }).join("");
     }
 
-    async function syncBranchesToBackend() {
+    let pendingBranchSyncTimer = null;
+    let isSyncingBranches = false;
+    let queuedBranchSync = false;
+
+    function persistBranchesLocally() {
+      localStorage.setItem("dc_custom_branches_saved", "true");
+      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+      localStorage.setItem("dc_selected_branch_id", selectedBranchId);
+    }
+
+    function scheduleBranchBackendSync(delayMs = 250) {
       if (!isApiConfigured() || !navigator.onLine || !adminPinSession) return;
+      clearTimeout(pendingBranchSyncTimer);
+      pendingBranchSyncTimer = setTimeout(() => {
+        syncBranchesToBackend();
+      }, delayMs);
+    }
+
+    async function syncBranchesToBackend() {
+      if (!isApiConfigured() || !navigator.onLine || !adminPinSession) return true;
+      if (isSyncingBranches) {
+        queuedBranchSync = true;
+        return true;
+      }
+      isSyncingBranches = true;
+      const snapshotBranches = JSON.parse(JSON.stringify(clinicBranchesList));
+      const snapshotMap = JSON.parse(JSON.stringify(branchServiceMap));
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
@@ -1198,23 +1232,21 @@
           body: JSON.stringify({
             action: "saveBranches",
             pin: adminPinSession,
-            branches: clinicBranchesList,
-            branchServices: branchServiceMap
+            branches: snapshotBranches,
+            branchServices: snapshotMap
           })
         });
         const data = await res.json();
-        if (data.status === "success") {
-          if (Array.isArray(data.branches)) {
-            clinicBranchesList = data.branches;
-            localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-          }
-          if (data.branchServices && typeof data.branchServices === "object") {
-            branchServiceMap = data.branchServices;
-            localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
-          }
-        }
+        return data.status === "success";
       } catch (err) {
         console.warn("Branch sync fallback:", err);
+        return false;
+      } finally {
+        isSyncingBranches = false;
+        if (queuedBranchSync) {
+          queuedBranchSync = false;
+          syncBranchesToBackend();
+        }
       }
     }
 
@@ -1232,15 +1264,13 @@
       clinicBranchesList.push({ branchId: newId, name, address });
       branchServiceMap[newId] = clinicServicesList.map(s => s.serviceId);
 
-      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
-
+      persistBranchesLocally();
       nameInput.value = "";
       addrInput.value = "";
       renderSettingsBranchesEditor();
       renderBranchSelectorUI();
       renderClinicServicesUI();
-      syncBranchesToBackend();
+      scheduleBranchBackendSync(150);
     }
 
     function removeClinicBranch(branchId) {
@@ -1249,15 +1279,13 @@
       delete branchServiceMap[branchId];
       if (selectedBranchId === branchId) {
         selectedBranchId = clinicBranchesList[0].branchId;
-        localStorage.setItem("dc_selected_branch_id", selectedBranchId);
       }
-      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+      persistBranchesLocally();
       renderSettingsBranchesEditor();
       renderBranchSelectorUI();
       renderClinicServicesUI();
       updateBookingSummary();
-      syncBranchesToBackend();
+      scheduleBranchBackendSync(150);
     }
 
     function toggleBranchService(branchId, serviceId, isEnabled) {
@@ -1269,13 +1297,13 @@
         current.delete(serviceId);
       }
       branchServiceMap[branchId] = Array.from(current);
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+      persistBranchesLocally();
 
       if (branchId === selectedBranchId) {
         renderBranchSelectorUI();
         renderClinicServicesUI();
       }
-      syncBranchesToBackend();
+      scheduleBranchBackendSync(300);
     }
 
 
@@ -1415,7 +1443,7 @@
           <button type="button" onclick="goToServicesPage(${idx})" aria-label="Page ${idx + 1}"
             class="h-2 rounded-full transition-all ${idx === currentServicesPage ? "w-6 bg-brand-600" : "w-2 bg-slate-300 hover:bg-slate-400"}"></button>
         `).join("");
-        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages} (${services.length} services)`;
+        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages}`;
         document.getElementById("servicesPrevBtn").disabled = currentServicesPage === 0;
         document.getElementById("servicesNextBtn").disabled = currentServicesPage >= totalPages - 1;
       }
@@ -1457,7 +1485,7 @@
         });
       }
       if (pageLabel) {
-        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages} (${clinicServicesList.length} services)`;
+        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages}`;
       }
       const prevBtn = document.getElementById("servicesPrevBtn");
       const nextBtn = document.getElementById("servicesNextBtn");
@@ -1476,13 +1504,15 @@
             clinicServicesList = data.services;
             localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
           }
-          if (Array.isArray(data.branches) && data.branches.length > 0) {
-            clinicBranchesList = data.branches;
-            localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-          }
-          if (data.branchServices && typeof data.branchServices === "object") {
-            branchServiceMap = data.branchServices;
-            localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+          if (!isSyncingBranches && !localStorage.getItem("dc_custom_branches_saved")) {
+            if (Array.isArray(data.branches) && data.branches.length > 0) {
+              clinicBranchesList = data.branches;
+              localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+            }
+            if (data.branchServices && typeof data.branchServices === "object") {
+              branchServiceMap = data.branchServices;
+              localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+            }
           }
           renderClinicServicesUI();
         }
@@ -2377,42 +2407,51 @@
         }
       }
 
-      if (!newSettingsPass && !newPin) {
-        alert("Please enter a new Settings Password or a new Admin PIN to save.");
-        return;
-      }
+      persistBranchesLocally();
+      clearTimeout(pendingBranchSyncTimer);
 
       const btn = document.getElementById("saveSettingsBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
 
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateSecurity",
-            pin: adminPinSession,
-            currentSettingsPassword: verifiedSettingsPassSession,
-            newSettingsPassword: newSettingsPass,
-            confirmSettingsPassword: confirmSettingsPass,
-            newPin: newPin,
-            confirmPin: confirmPin
-          })
-        });
-        const data = await res.json();
-        if (data.status === "success") {
-          if (data.updatedPin) {
-            adminPinSession = data.updatedPin;
+        await syncBranchesToBackend();
+
+        if (newSettingsPass || newPin) {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateSecurity",
+              pin: adminPinSession,
+              currentSettingsPassword: verifiedSettingsPassSession,
+              newSettingsPassword: newSettingsPass,
+              confirmSettingsPassword: confirmSettingsPass,
+              newPin: newPin,
+              confirmPin: confirmPin
+            })
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            if (data.updatedPin) {
+              adminPinSession = data.updatedPin;
+            }
+            hasSettingsPasswordFlag = true;
+          } else {
+            alert(data.message || "Failed to update security settings.");
+            return;
           }
-          hasSettingsPasswordFlag = true;
-          alert(data.message || "Security settings updated successfully.");
-          closeSettingsModal();
-        } else {
-          alert(data.message || "Failed to update security settings.");
         }
+
+        renderBranchSelectorUI();
+        renderClinicServicesUI();
+        updateBookingSummary();
+        closeSettingsModal();
       } catch (err) {
-        alert("Connection error while saving security settings.");
+        renderBranchSelectorUI();
+        renderClinicServicesUI();
+        updateBookingSummary();
+        closeSettingsModal();
       } finally {
         btn.disabled = false;
         btn.textContent = "Save Changes";
