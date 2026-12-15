@@ -495,8 +495,17 @@
             </div>
           </div>
 
+          <!-- Branch Monitoring Selector (Shown when 2+ branches exist) -->
+          <div id="adminBranchMonitorBar" class="hidden mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Monitor Clinic Branch</span>
+              <span id="adminBranchMonitorHint" class="text-xs text-slate-500">Showing bookings for selected branch</span>
+            </div>
+            <div id="adminBranchPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <!-- Search & Filter Controls -->
-          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search patient name (e.g. Juan), phone, ID..."
               class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
             <input type="date" id="adminDateFilter" onchange="renderAdminTable()"
@@ -818,6 +827,7 @@
     let hasSettingsPasswordFlag = false;
     let verifiedSettingsPassSession = "";
     let adminAllBookings = [];
+    let adminSelectedBranchId = "";
     let html5QrInstance = null;
     let brandTapCount = 0;
     let brandTapTimer = null;
@@ -2058,12 +2068,84 @@
       "Cancelled": 4
     };
 
+    function ensureAdminSelectedBranch() {
+      ensureBranchServiceDefaults();
+      if (!clinicBranchesList.some(b => b.branchId === adminSelectedBranchId)) {
+        adminSelectedBranchId = selectedBranchId || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "");
+      }
+    }
+
+    function selectAdminMonitorBranch(branchId) {
+      adminSelectedBranchId = branchId;
+      renderAdminBranchSelector();
+      renderAdminTable();
+    }
+
+    function renderAdminBranchSelector() {
+      ensureAdminSelectedBranch();
+      const bar = document.getElementById("adminBranchMonitorBar");
+      const pillsEl = document.getElementById("adminBranchPills");
+      const hintEl = document.getElementById("adminBranchMonitorHint");
+      if (!bar || !pillsEl) return;
+
+      if (clinicBranchesList.length <= 1) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      bar.classList.remove("hidden");
+      const activeBr = clinicBranchesList.find(b => b.branchId === adminSelectedBranchId) || clinicBranchesList[0];
+
+      pillsEl.innerHTML = clinicBranchesList.map(br => {
+        const isSelected = br.branchId === adminSelectedBranchId;
+        const branchCount = adminAllBookings.filter(b => matchesBookingBranch(b, br.branchId)).length;
+        return `
+          <button type="button" onclick="selectAdminMonitorBranch('${escapeHtml(br.branchId)}')"
+            class="px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-2 ${
+              isSelected
+                ? "bg-brand-600 text-white border-brand-600 shadow-xs"
+                : "bg-white hover:bg-brand-50/70 text-slate-700 border-slate-200"
+            }">
+            <span class="font-display font-semibold">${escapeHtml(br.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+              isSelected ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600"
+            }">${branchCount}</span>
+          </button>
+        `;
+      }).join("");
+
+      if (hintEl && activeBr) {
+        hintEl.innerHTML = `Monitoring <strong>${escapeHtml(activeBr.name)}</strong> patients only`;
+      }
+    }
+
+    function matchesBookingBranch(booking, targetBranchId) {
+      if (!targetBranchId) return true;
+      const bId = String(booking.branchId || "").trim();
+      const bName = String(booking.branchName || "").trim().toLowerCase();
+      const targetObj = clinicBranchesList.find(b => b.branchId === targetBranchId);
+      const targetName = targetObj ? String(targetObj.name || "").trim().toLowerCase() : "";
+
+      if (bId) {
+        return bId === targetBranchId;
+      }
+      // Legacy bookings without branchId fall back to Primary/Main branch
+      const isPrimaryTarget = clinicBranchesList[0] && clinicBranchesList[0].branchId === targetBranchId;
+      if (targetName && bName) {
+        return bName === targetName;
+      }
+      return Boolean(isPrimaryTarget);
+    }
+
     function renderAdminTable() {
+      renderAdminBranchSelector();
       const search = document.getElementById("adminSearchInput").value.trim().toLowerCase();
       const dateFilter = document.getElementById("adminDateFilter").value;
       const statusFilter = document.getElementById("adminStatusFilter").value;
+      const hasMultipleBranches = clinicBranchesList.length > 1;
 
       const filtered = adminAllBookings.filter(b => {
+        const matchesBranch = !hasMultipleBranches || matchesBookingBranch(b, adminSelectedBranchId);
         const matchesSearch = !search ||
           b.fullName.toLowerCase().includes(search) ||
           b.mobileNumber.toLowerCase().includes(search) ||
@@ -2071,7 +2153,7 @@
           b.service.toLowerCase().includes(search);
         const matchesDate = !dateFilter || normalizeIsoDate(b.preferredDate) === dateFilter;
         const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
-        return matchesSearch && matchesDate && matchesStatus;
+        return matchesBranch && matchesSearch && matchesDate && matchesStatus;
       });
 
       // Auto-arrange: 1. Completed -> 2. Pending -> 3. Confirmed -> 4. Cancelled
@@ -2460,6 +2542,7 @@
         }
 
         renderBranchSelectorUI();
+        renderAdminBranchSelector();
         renderClinicServicesUI();
         updateBookingSummary();
         closeSettingsModal();
