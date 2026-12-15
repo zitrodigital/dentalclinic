@@ -825,6 +825,9 @@
       if (view === "home") {
         document.getElementById("viewHome").classList.remove("hidden");
         document.getElementById("navHomeBtn").classList.add("bg-brand-50", "text-brand-700");
+        if (typeof renderClinicServicesUI === "function") {
+          renderClinicServicesUI();
+        }
       } else if (view === "customer") {
         document.getElementById("viewCustomer").classList.remove("hidden");
         document.getElementById("navCustomerBtn").classList.add("bg-brand-50", "text-brand-700");
@@ -848,64 +851,6 @@
 
     dateInput.addEventListener("change", () => loadAvailableSlots(dateInput.value, "preferredTime", "slotStatusBadge"));
     loadAvailableSlots(today, "preferredTime", "slotStatusBadge");
-    fetchClinicServicesFromBackend();
-
-    async function loadAvailableSlots(dateStr, selectId, badgeId) {
-      const selectEl = document.getElementById(selectId);
-      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
-
-      selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
-      if (badgeEl) badgeEl.textContent = "Checking availability...";
-
-      let available = [...DEFAULT_SLOTS];
-
-      if (isApiConfigured() && navigator.onLine) {
-        try {
-          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}`);
-          const data = await res.json();
-          if (data.status === "success" && Array.isArray(data.availableSlots)) {
-            available = data.availableSlots;
-          }
-        } catch (err) {
-          console.warn("Slot fetch fallback:", err);
-        }
-      }
-
-      selectEl.innerHTML = "";
-      if (available.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.disabled = true;
-        opt.selected = true;
-        opt.textContent = "Fully booked on this date — pick another date";
-        selectEl.appendChild(opt);
-        if (badgeEl) {
-          badgeEl.textContent = "0 slots left";
-          badgeEl.className = "text-[11px] font-medium text-rose-600";
-        }
-        return;
-      }
-
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.disabled = true;
-      placeholder.selected = true;
-      placeholder.textContent = "Select available time...";
-      selectEl.appendChild(placeholder);
-
-      available.forEach(slot => {
-        const opt = document.createElement("option");
-        opt.value = slot;
-        opt.textContent = slot;
-        selectEl.appendChild(opt);
-      });
-
-      if (badgeEl) {
-        badgeEl.textContent = `${available.length} slots open`;
-        badgeEl.className = "text-[11px] font-medium text-emerald-600";
-      }
-    }
-
     const DEFAULT_SERVICES_FALLBACK = [
       {
         serviceId: "SRV-001",
@@ -968,6 +913,65 @@
     let clinicServicesList = JSON.parse(localStorage.getItem("dc_clinic_services") || "null") || [...DEFAULT_SERVICES_FALLBACK];
     let selectedServiceValue = "";
     let currentServicesPage = 0;
+    fetchClinicServicesFromBackend();
+
+    async function loadAvailableSlots(dateStr, selectId, badgeId) {
+      const selectEl = document.getElementById(selectId);
+      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
+
+      selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
+      if (badgeEl) badgeEl.textContent = "Checking availability...";
+
+      let available = [...DEFAULT_SLOTS];
+
+      if (isApiConfigured() && navigator.onLine) {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}`);
+          const data = await res.json();
+          if (data.status === "success" && Array.isArray(data.availableSlots)) {
+            available = data.availableSlots;
+          }
+        } catch (err) {
+          console.warn("Slot fetch fallback:", err);
+        }
+      }
+
+      selectEl.innerHTML = "";
+      if (available.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.disabled = true;
+        opt.selected = true;
+        opt.textContent = "Fully booked on this date — pick another date";
+        selectEl.appendChild(opt);
+        if (badgeEl) {
+          badgeEl.textContent = "0 slots left";
+          badgeEl.className = "text-[11px] font-medium text-rose-600";
+        }
+        return;
+      }
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      placeholder.textContent = "Select available time...";
+      selectEl.appendChild(placeholder);
+
+      available.forEach(slot => {
+        const opt = document.createElement("option");
+        opt.value = slot;
+        opt.textContent = slot;
+        selectEl.appendChild(opt);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = `${available.length} slots open`;
+        badgeEl.className = "text-[11px] font-medium text-emerald-600";
+      }
+    }
+
+
 
     function formatServiceOptionValue(srv) {
       return `${srv.name} (${srv.price} · ${srv.duration})`;
