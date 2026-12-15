@@ -1021,6 +1021,264 @@
       }
     ];
 
+    const DEFAULT_BRANCHES_FALLBACK = [
+      {
+        branchId: "BR-MAIN",
+        name: "Main Clinic — Ortigas",
+        address: "2F Wellness Plaza, Ortigas Ave."
+      },
+      {
+        branchId: "BR-02",
+        name: "Satellite Clinic — Antipolo",
+        address: "Marcos Hwy, Brgy. Mayamot, Antipolo"
+      }
+    ];
+
+    const ALL_SERVICE_IDS = [
+      "SRV-001", "SRV-002", "SRV-003", "SRV-004",
+      "SRV-005", "SRV-006", "SRV-007", "SRV-008"
+    ];
+
+    // Map of branchId -> array of offered serviceIds
+    const DEFAULT_BRANCH_SERVICES = {
+      "BR-MAIN": [...ALL_SERVICE_IDS],
+      "BR-02": ["SRV-001", "SRV-002", "SRV-003", "SRV-005"]
+    };
+
+    let clinicBranchesList = JSON.parse(localStorage.getItem("dc_clinic_branches") || "null") || [...DEFAULT_BRANCHES_FALLBACK];
+    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
+    let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
+
+    function ensureBranchServiceDefaults() {
+      if (!Array.isArray(clinicBranchesList) || clinicBranchesList.length === 0) {
+        clinicBranchesList = [...DEFAULT_BRANCHES_FALLBACK];
+      }
+      clinicBranchesList.forEach(br => {
+        if (!Array.isArray(branchServiceMap[br.branchId])) {
+          branchServiceMap[br.branchId] = clinicServicesList.map(s => s.serviceId);
+        }
+      });
+      if (!clinicBranchesList.some(b => b.branchId === selectedBranchId)) {
+        selectedBranchId = clinicBranchesList[0].branchId;
+      }
+    }
+
+    function getActiveBranch() {
+      ensureBranchServiceDefaults();
+      return clinicBranchesList.find(b => b.branchId === selectedBranchId) || clinicBranchesList[0];
+    }
+
+    function getServicesForBranch(branchId) {
+      ensureBranchServiceDefaults();
+      const allowedIds = branchServiceMap[branchId];
+      if (!Array.isArray(allowedIds)) return clinicServicesList;
+      return clinicServicesList.filter(srv => allowedIds.includes(srv.serviceId));
+    }
+
+    function renderBranchSelectorUI() {
+      ensureBranchServiceDefaults();
+      const pillsEl = document.getElementById("branchPillsContainer");
+      const hiddenSelect = document.getElementById("branchSelect");
+      const bookingBranchSelect = document.getElementById("bookingBranch");
+      const hintEl = document.getElementById("branchAvailabilityHint");
+      const selectorCard = document.getElementById("branchSelectorCard");
+
+      if (selectorCard) {
+        selectorCard.classList.toggle("hidden", clinicBranchesList.length <= 1);
+      }
+
+      if (pillsEl) {
+        pillsEl.innerHTML = clinicBranchesList.map(br => {
+          const active = br.branchId === selectedBranchId;
+          return `
+            <button type="button" onclick="handleBranchSelectionChange('${escapeHtml(br.branchId)}')"
+              class="text-left px-3.5 py-2.5 rounded-xl border text-xs transition ${
+                active
+                  ? "bg-brand-600 text-white border-brand-600 shadow-xs"
+                  : "bg-slate-50 hover:bg-brand-50/60 text-slate-700 border-slate-200"
+              }">
+              <div class="font-display font-semibold">${escapeHtml(br.name)}</div>
+              ${br.address ? `<div class="text-[11px] mt-0.5 ${active ? "text-brand-100" : "text-slate-500"}">${escapeHtml(br.address)}</div>` : ""}
+            </button>
+          `;
+        }).join("");
+      }
+
+      const optionsHtml = clinicBranchesList.map(br =>
+        `<option value="${escapeHtml(br.branchId)}" ${br.branchId === selectedBranchId ? "selected" : ""}>${escapeHtml(br.name)}</option>`
+      ).join("");
+
+      if (hiddenSelect) hiddenSelect.innerHTML = optionsHtml;
+      if (bookingBranchSelect) bookingBranchSelect.innerHTML = optionsHtml;
+
+      const activeBr = getActiveBranch();
+      const branchSrvs = getServicesForBranch(selectedBranchId);
+      if (hintEl && activeBr) {
+        hintEl.innerHTML = `<strong>${escapeHtml(activeBr.name)}</strong> · ${branchSrvs.length} service(s) available`;
+      }
+    }
+
+    function handleBranchSelectionChange(branchId) {
+      if (!branchId) return;
+      selectedBranchId = branchId;
+      localStorage.setItem("dc_selected_branch_id", selectedBranchId);
+      currentServicesPage = 0;
+
+      const branchSrvs = getServicesForBranch(selectedBranchId);
+      const currentServiceEl = document.getElementById("service");
+      if (currentServiceEl && selectedServiceValue) {
+        const stillAvailable = branchSrvs.some(s => formatServiceOptionValue(s) === selectedServiceValue);
+        if (!stillAvailable) {
+          selectedServiceValue = "";
+          currentServiceEl.value = "";
+        }
+      }
+
+      renderBranchSelectorUI();
+      renderClinicServicesUI();
+      if (dateInput && dateInput.value) {
+        loadAvailableSlots(dateInput.value, "preferredTime");
+      }
+      updateBookingSummary();
+    }
+
+    function renderSettingsBranchesEditor() {
+      ensureBranchServiceDefaults();
+      const listEl = document.getElementById("settingsBranchesList");
+      const badgeEl = document.getElementById("branchCountBadge");
+      if (badgeEl) {
+        badgeEl.textContent = `${clinicBranchesList.length} ${clinicBranchesList.length === 1 ? "branch" : "branches"}`;
+      }
+      if (!listEl) return;
+
+      listEl.innerHTML = clinicBranchesList.map(br => {
+        const allowed = branchServiceMap[br.branchId] || [];
+        return `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-900">${escapeHtml(br.name)}</p>
+                ${br.address ? `<p class="text-[11px] text-slate-500">${escapeHtml(br.address)}</p>` : ""}
+              </div>
+              ${clinicBranchesList.length > 1 ? `
+                <button type="button" onclick="removeClinicBranch('${escapeHtml(br.branchId)}')"
+                  class="text-[11px] font-medium text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">
+                  Remove
+                </button>
+              ` : `<span class="text-[10px] text-slate-400 font-medium">Primary</span>`}
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Available Services in this Branch:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${clinicServicesList.map(srv => {
+                  const checked = allowed.includes(srv.serviceId);
+                  return `
+                    <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                      <input type="checkbox" ${checked ? "checked" : ""}
+                        onchange="toggleBranchService('${escapeHtml(br.branchId)}', '${escapeHtml(srv.serviceId)}', this.checked)"
+                        class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                      <span class="truncate">${escapeHtml(srv.name)}</span>
+                    </label>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function syncBranchesToBackend() {
+      if (!isApiConfigured() || !navigator.onLine || !adminPinSession) return;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveBranches",
+            pin: adminPinSession,
+            branches: clinicBranchesList,
+            branchServices: branchServiceMap
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          if (Array.isArray(data.branches)) {
+            clinicBranchesList = data.branches;
+            localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+          }
+          if (data.branchServices && typeof data.branchServices === "object") {
+            branchServiceMap = data.branchServices;
+            localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+          }
+        }
+      } catch (err) {
+        console.warn("Branch sync fallback:", err);
+      }
+    }
+
+    function addClinicBranchFromSettings() {
+      const nameInput = document.getElementById("newBranchNameInput");
+      const addrInput = document.getElementById("newBranchAddressInput");
+      const name = (nameInput?.value || "").trim();
+      const address = (addrInput?.value || "").trim();
+      if (!name) {
+        alert("Please enter a Branch Name first.");
+        return;
+      }
+
+      const newId = "BR-" + Date.now().toString().slice(-5);
+      clinicBranchesList.push({ branchId: newId, name, address });
+      branchServiceMap[newId] = clinicServicesList.map(s => s.serviceId);
+
+      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+
+      nameInput.value = "";
+      addrInput.value = "";
+      renderSettingsBranchesEditor();
+      renderBranchSelectorUI();
+      renderClinicServicesUI();
+      syncBranchesToBackend();
+    }
+
+    function removeClinicBranch(branchId) {
+      if (clinicBranchesList.length <= 1) return;
+      clinicBranchesList = clinicBranchesList.filter(b => b.branchId !== branchId);
+      delete branchServiceMap[branchId];
+      if (selectedBranchId === branchId) {
+        selectedBranchId = clinicBranchesList[0].branchId;
+        localStorage.setItem("dc_selected_branch_id", selectedBranchId);
+      }
+      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+      renderSettingsBranchesEditor();
+      renderBranchSelectorUI();
+      renderClinicServicesUI();
+      updateBookingSummary();
+      syncBranchesToBackend();
+    }
+
+    function toggleBranchService(branchId, serviceId, isEnabled) {
+      ensureBranchServiceDefaults();
+      const current = new Set(branchServiceMap[branchId] || []);
+      if (isEnabled) {
+        current.add(serviceId);
+      } else {
+        current.delete(serviceId);
+      }
+      branchServiceMap[branchId] = Array.from(current);
+      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+
+      if (branchId === selectedBranchId) {
+        renderBranchSelectorUI();
+        renderClinicServicesUI();
+      }
+      syncBranchesToBackend();
+    }
+
+
     let clinicServicesList = JSON.parse(localStorage.getItem("dc_clinic_services") || "null") || [...DEFAULT_SERVICES_FALLBACK];
     let selectedServiceValue = "";
     let currentServicesPage = 0;
@@ -1035,7 +1293,7 @@
 
       if (isApiConfigured() && navigator.onLine) {
         try {
-          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}`);
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}&branchId=${encodeURIComponent(selectedBranchId || "")}`);
           const data = await res.json();
           if (data.status === "success" && Array.isArray(data.availableSlots)) {
             available = data.availableSlots;
@@ -1213,9 +1471,19 @@
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=services`);
         const data = await res.json();
-        if (data.status === "success" && Array.isArray(data.services) && data.services.length > 0) {
-          clinicServicesList = data.services;
-          localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+        if (data.status === "success") {
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            clinicServicesList = data.services;
+            localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
+          }
+          if (Array.isArray(data.branches) && data.branches.length > 0) {
+            clinicBranchesList = data.branches;
+            localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
+          }
+          if (data.branchServices && typeof data.branchServices === "object") {
+            branchServiceMap = data.branchServices;
+            localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
+          }
           renderClinicServicesUI();
         }
       } catch (err) {
@@ -1228,8 +1496,7 @@
       resetServiceEditorForm();
       renderAdminServicesList();
       const modal = document.getElementById("manageServicesModal");
-      renderSettingsBranchesEditor();
-            modal.classList.remove("hidden");
+      modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
@@ -2002,6 +2269,7 @@
 
     // ==================== ADMIN SECURITY SETTINGS ====================
     function openSettingsModal() {
+      renderSettingsBranchesEditor();
       const modal = document.getElementById("settingsModal");
       const unlockForm = document.getElementById("settingsUnlockForm");
       const editorForm = document.getElementById("settingsEditorForm");
@@ -2253,228 +2521,6 @@
       }
     });
 
-
-    const DEFAULT_BRANCHES_FALLBACK = [
-      {
-        branchId: "BR-MAIN",
-        name: "Main Clinic — Ortigas",
-        address: "2F Wellness Plaza, Ortigas Ave."
-      },
-      {
-        branchId: "BR-02",
-        name: "Satellite Clinic — Antipolo",
-        address: "Marcos Hwy, Brgy. Mayamot, Antipolo"
-      }
-    ];
-
-    const ALL_SERVICE_IDS = [
-      "SRV-001", "SRV-002", "SRV-003", "SRV-004",
-      "SRV-005", "SRV-006", "SRV-007", "SRV-008"
-    ];
-
-    // Map of branchId -> array of offered serviceIds
-    const DEFAULT_BRANCH_SERVICES = {
-      "BR-MAIN": [...ALL_SERVICE_IDS],
-      "BR-02": ["SRV-001", "SRV-002", "SRV-003", "SRV-005"]
-    };
-
-    let clinicBranchesList = JSON.parse(localStorage.getItem("dc_clinic_branches") || "null") || [...DEFAULT_BRANCHES_FALLBACK];
-    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
-    let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
-
-    function ensureBranchServiceDefaults() {
-      if (!Array.isArray(clinicBranchesList) || clinicBranchesList.length === 0) {
-        clinicBranchesList = [...DEFAULT_BRANCHES_FALLBACK];
-      }
-      clinicBranchesList.forEach(br => {
-        if (!Array.isArray(branchServiceMap[br.branchId])) {
-          branchServiceMap[br.branchId] = clinicServicesList.map(s => s.serviceId);
-        }
-      });
-      if (!clinicBranchesList.some(b => b.branchId === selectedBranchId)) {
-        selectedBranchId = clinicBranchesList[0].branchId;
-      }
-    }
-
-    function getActiveBranch() {
-      ensureBranchServiceDefaults();
-      return clinicBranchesList.find(b => b.branchId === selectedBranchId) || clinicBranchesList[0];
-    }
-
-    function getServicesForBranch(branchId) {
-      ensureBranchServiceDefaults();
-      const allowedIds = branchServiceMap[branchId];
-      if (!Array.isArray(allowedIds)) return clinicServicesList;
-      return clinicServicesList.filter(srv => allowedIds.includes(srv.serviceId));
-    }
-
-    function renderBranchSelectorUI() {
-      ensureBranchServiceDefaults();
-      const pillsEl = document.getElementById("branchPillsContainer");
-      const hiddenSelect = document.getElementById("branchSelect");
-      const bookingBranchSelect = document.getElementById("bookingBranch");
-      const hintEl = document.getElementById("branchAvailabilityHint");
-      const selectorCard = document.getElementById("branchSelectorCard");
-
-      if (selectorCard) {
-        selectorCard.classList.toggle("hidden", clinicBranchesList.length <= 1);
-      }
-
-      if (pillsEl) {
-        pillsEl.innerHTML = clinicBranchesList.map(br => {
-          const active = br.branchId === selectedBranchId;
-          return `
-            <button type="button" onclick="handleBranchSelectionChange('${escapeHtml(br.branchId)}')"
-              class="text-left px-3.5 py-2.5 rounded-xl border text-xs transition ${
-                active
-                  ? "bg-brand-600 text-white border-brand-600 shadow-xs"
-                  : "bg-slate-50 hover:bg-brand-50/60 text-slate-700 border-slate-200"
-              }">
-              <div class="font-display font-semibold">${escapeHtml(br.name)}</div>
-              ${br.address ? `<div class="text-[11px] mt-0.5 ${active ? "text-brand-100" : "text-slate-500"}">${escapeHtml(br.address)}</div>` : ""}
-            </button>
-          `;
-        }).join("");
-      }
-
-      const optionsHtml = clinicBranchesList.map(br =>
-        `<option value="${escapeHtml(br.branchId)}" ${br.branchId === selectedBranchId ? "selected" : ""}>${escapeHtml(br.name)}</option>`
-      ).join("");
-
-      if (hiddenSelect) hiddenSelect.innerHTML = optionsHtml;
-      if (bookingBranchSelect) bookingBranchSelect.innerHTML = optionsHtml;
-
-      const activeBr = getActiveBranch();
-      const branchSrvs = getServicesForBranch(selectedBranchId);
-      if (hintEl && activeBr) {
-        hintEl.innerHTML = `<strong>${escapeHtml(activeBr.name)}</strong> · ${branchSrvs.length} service(s) available`;
-      }
-    }
-
-    function handleBranchSelectionChange(branchId) {
-      if (!branchId) return;
-      selectedBranchId = branchId;
-      localStorage.setItem("dc_selected_branch_id", selectedBranchId);
-      currentServicesPage = 0;
-
-      const branchSrvs = getServicesForBranch(selectedBranchId);
-      const currentServiceEl = document.getElementById("service");
-      if (currentServiceEl && selectedServiceValue) {
-        const stillAvailable = branchSrvs.some(s => formatServiceOptionValue(s) === selectedServiceValue);
-        if (!stillAvailable) {
-          selectedServiceValue = "";
-          currentServiceEl.value = "";
-        }
-      }
-
-      renderBranchSelectorUI();
-      renderClinicServicesUI();
-      updateBookingSummary();
-    }
-
-    function renderSettingsBranchesEditor() {
-      ensureBranchServiceDefaults();
-      const listEl = document.getElementById("settingsBranchesList");
-      const badgeEl = document.getElementById("branchCountBadge");
-      if (badgeEl) {
-        badgeEl.textContent = `${clinicBranchesList.length} ${clinicBranchesList.length === 1 ? "branch" : "branches"}`;
-      }
-      if (!listEl) return;
-
-      listEl.innerHTML = clinicBranchesList.map(br => {
-        const allowed = branchServiceMap[br.branchId] || [];
-        return `
-          <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold text-slate-900">${escapeHtml(br.name)}</p>
-                ${br.address ? `<p class="text-[11px] text-slate-500">${escapeHtml(br.address)}</p>` : ""}
-              </div>
-              ${clinicBranchesList.length > 1 ? `
-                <button type="button" onclick="removeClinicBranch('${escapeHtml(br.branchId)}')"
-                  class="text-[11px] font-medium text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">
-                  Remove
-                </button>
-              ` : `<span class="text-[10px] text-slate-400 font-medium">Primary</span>`}
-            </div>
-
-            <div class="pt-2 border-t border-slate-100">
-              <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Available Services in this Branch:</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                ${clinicServicesList.map(srv => {
-                  const checked = allowed.includes(srv.serviceId);
-                  return `
-                    <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-lg cursor-pointer">
-                      <input type="checkbox" ${checked ? "checked" : ""}
-                        onchange="toggleBranchService('${escapeHtml(br.branchId)}', '${escapeHtml(srv.serviceId)}', this.checked)"
-                        class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-                      <span class="truncate">${escapeHtml(srv.name)}</span>
-                    </label>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addClinicBranchFromSettings() {
-      const nameInput = document.getElementById("newBranchNameInput");
-      const addrInput = document.getElementById("newBranchAddressInput");
-      const name = (nameInput?.value || "").trim();
-      const address = (addrInput?.value || "").trim();
-      if (!name) {
-        alert("Please enter a Branch Name first.");
-        return;
-      }
-
-      const newId = "BR-" + Date.now().toString().slice(-5);
-      clinicBranchesList.push({ branchId: newId, name, address });
-      branchServiceMap[newId] = clinicServicesList.map(s => s.serviceId);
-
-      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
-
-      nameInput.value = "";
-      addrInput.value = "";
-      renderSettingsBranchesEditor();
-      renderBranchSelectorUI();
-      renderClinicServicesUI();
-    }
-
-    function removeClinicBranch(branchId) {
-      if (clinicBranchesList.length <= 1) return;
-      clinicBranchesList = clinicBranchesList.filter(b => b.branchId !== branchId);
-      delete branchServiceMap[branchId];
-      if (selectedBranchId === branchId) {
-        selectedBranchId = clinicBranchesList[0].branchId;
-        localStorage.setItem("dc_selected_branch_id", selectedBranchId);
-      }
-      localStorage.setItem("dc_clinic_branches", JSON.stringify(clinicBranchesList));
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
-      renderSettingsBranchesEditor();
-      renderBranchSelectorUI();
-      renderClinicServicesUI();
-      updateBookingSummary();
-    }
-
-    function toggleBranchService(branchId, serviceId, isEnabled) {
-      ensureBranchServiceDefaults();
-      const current = new Set(branchServiceMap[branchId] || []);
-      if (isEnabled) {
-        current.add(serviceId);
-      } else {
-        current.delete(serviceId);
-      }
-      branchServiceMap[branchId] = Array.from(current);
-      localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
-
-      if (branchId === selectedBranchId) {
-        renderBranchSelectorUI();
-        renderClinicServicesUI();
-      }
-    }
 
   </script>
 </body>
