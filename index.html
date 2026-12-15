@@ -253,7 +253,7 @@
       <div class="max-w-5xl mx-auto">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-2">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1 · Select Branch & Treatment</span>
+            <span id="step1EyebrowLabel" class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1 · Select Treatment</span>
             <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Dental Services & Rates</h2>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-3">
@@ -313,10 +313,10 @@
           </div>
 
           <form id="bookingForm" class="space-y-5">
-            <!-- Branch Selection (Synced with Step 1) -->
-            <div>
+            <!-- Branch Selection (Shown only when clinic has 2+ branches) -->
+            <div id="bookingBranchFieldGroup" class="hidden">
               <label for="bookingBranch" class="block text-sm font-medium text-slate-700 mb-1.5">Clinic Branch <span class="text-rose-500">*</span></label>
-              <select id="bookingBranch" name="branch" onchange="handleBranchSelectionChange(this.value)" required
+              <select id="bookingBranch" name="branch" onchange="handleBranchSelectionChange(this.value)"
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
               </select>
             </div>
@@ -1085,14 +1085,30 @@
 
     function renderBranchSelectorUI() {
       ensureBranchServiceDefaults();
+      const hasMultipleBranches = clinicBranchesList.length > 1;
       const pillsEl = document.getElementById("branchPillsContainer");
       const hiddenSelect = document.getElementById("branchSelect");
       const bookingBranchSelect = document.getElementById("bookingBranch");
+      const bookingBranchGroup = document.getElementById("bookingBranchFieldGroup");
       const hintEl = document.getElementById("branchAvailabilityHint");
       const selectorCard = document.getElementById("branchSelectorCard");
+      const step1Label = document.getElementById("step1EyebrowLabel");
+
+      if (step1Label) {
+        step1Label.textContent = hasMultipleBranches
+          ? "Step 1 · Select Branch & Treatment"
+          : "Step 1 · Select Treatment";
+      }
 
       if (selectorCard) {
-        selectorCard.classList.toggle("hidden", clinicBranchesList.length <= 1);
+        selectorCard.classList.toggle("hidden", !hasMultipleBranches);
+      }
+
+      if (bookingBranchGroup) {
+        bookingBranchGroup.classList.toggle("hidden", !hasMultipleBranches);
+      }
+      if (bookingBranchSelect) {
+        bookingBranchSelect.required = hasMultipleBranches;
       }
 
       if (pillsEl) {
