@@ -938,33 +938,31 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
 
-    // Reveal Admin tab only if ?mode=admin / #admin is in URL, or previously enabled on this clinic device
+    // Patient navigation is the default on every app launch.
+    // Admin navigation is revealed only after the server successfully verifies the PIN.
     function checkAdminTabVisibility() {
-      const params = new URLSearchParams(window.location.search);
-      const isAdminUrl = params.get("mode") === "admin" || window.location.hash === "#admin";
-      if (isAdminUrl) {
-        localStorage.setItem("dc_admin_device", "true");
+      const adminBtn = document.getElementById("navAdminBtn");
+
+      if (adminBtn) {
+        adminBtn.classList.add("hidden");
       }
-      if (localStorage.getItem("dc_admin_device") === "true") {
-        document.getElementById("navAdminBtn").classList.remove("hidden");
-      }
-      if (isAdminUrl) {
-        switchView("admin");
-      }
+
+      // Remove the legacy setting that previously kept the Admin tab visible
+      // across browser sessions and PWA reinstalls.
+      localStorage.removeItem("dc_admin_device");
     }
 
-    // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub
+    // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub.
+    // This gesture must never reveal or persist the Admin tab.
     function handleBrandTap(e) {
       e.preventDefault();
       switchView("home");
       brandTapCount++;
       clearTimeout(brandTapTimer);
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1800);
+
       if (brandTapCount >= 5) {
         brandTapCount = 0;
-        const adminBtn = document.getElementById("navAdminBtn");
-        adminBtn.classList.remove("hidden");
-        localStorage.setItem("dc_admin_device", "true");
         openControlHubModal();
       }
     }
@@ -2321,9 +2319,18 @@
     // ==================== STAFF / ADMIN DASHBOARD & QR SCANNER ====================
     function unlockAdmin(e) {
       e.preventDefault();
-      const pin = document.getElementById("adminPinInput").value.trim();
+
+      const pinInput = document.getElementById("adminPinInput");
+      const pin = pinInput.value.trim();
+
       if (!pin) return;
+
+      // Keep the tab hidden until the backend confirms that this PIN is valid.
       adminPinSession = pin;
+      document.getElementById("navAdminBtn").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminPinGate").classList.remove("hidden");
+
       loadAdminBookings(true);
     }
 
@@ -2338,7 +2345,15 @@
         const data = await res.json();
         if (data.status !== "success") {
           if (!isSilentAuto) alert(data.message || "Invalid Admin PIN.");
+
           adminPinSession = "";
+          document.getElementById("navAdminBtn").classList.add("hidden");
+
+          if (isInitialUnlock) {
+            document.getElementById("adminDashboard").classList.add("hidden");
+            document.getElementById("adminPinGate").classList.remove("hidden");
+            document.getElementById("adminPinInput").value = "";
+          }
           return;
         }
 
@@ -2353,9 +2368,24 @@
         if (isInitialUnlock) {
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
+
+          // Reveal the Admin navigation tab only after successful server-side PIN verification.
+          document.getElementById("navAdminBtn").classList.remove("hidden");
+
+          // Clear the visible PIN field after successful authentication.
+          document.getElementById("adminPinInput").value = "";
         }
         renderAdminTable();
       } catch (err) {
+        if (isInitialUnlock) {
+          // A network failure is not a successful PIN verification.
+          adminPinSession = "";
+          document.getElementById("navAdminBtn").classList.add("hidden");
+          document.getElementById("adminDashboard").classList.add("hidden");
+          document.getElementById("adminPinGate").classList.remove("hidden");
+          document.getElementById("adminPinInput").value = "";
+        }
+
         if (!isSilentAuto) {
           alert("Unable to load admin records. Please check your internet connection.");
         }
