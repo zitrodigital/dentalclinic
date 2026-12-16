@@ -938,18 +938,19 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
 
-    // Patient navigation is the default on every app launch.
-    // Admin navigation is revealed only after the server successfully verifies the PIN.
+    // Admin tab visibility is enabled permanently on this device only after
+    // the backend successfully verifies the Admin PIN for the first time.
+    // This is a device-level visibility preference, not an authenticated session.
+    const ADMIN_DEVICE_UNLOCK_KEY = "dc_admin_device_unlocked_v2";
+
     function checkAdminTabVisibility() {
       const adminBtn = document.getElementById("navAdminBtn");
+      if (!adminBtn) return;
 
-      if (adminBtn) {
-        adminBtn.classList.add("hidden");
-      }
-
-      // Remove the legacy setting that previously kept the Admin tab visible
-      // across browser sessions and PWA reinstalls.
-      localStorage.removeItem("dc_admin_device");
+      // Ignore the old dc_admin_device flag because earlier versions set it
+      // before PIN verification. Only the new verified-unlock flag is trusted.
+      const deviceWasUnlocked = localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) === "true";
+      adminBtn.classList.toggle("hidden", !deviceWasUnlocked);
     }
 
     // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub.
@@ -2325,9 +2326,9 @@
 
       if (!pin) return;
 
-      // Keep the tab hidden until the backend confirms that this PIN is valid.
+      // Keep the dashboard locked while verifying the PIN.
+      // If this device was previously unlocked, keep its Admin tab visible.
       adminPinSession = pin;
-      document.getElementById("navAdminBtn").classList.add("hidden");
       document.getElementById("adminDashboard").classList.add("hidden");
       document.getElementById("adminPinGate").classList.remove("hidden");
 
@@ -2347,7 +2348,12 @@
           if (!isSilentAuto) alert(data.message || "Invalid Admin PIN.");
 
           adminPinSession = "";
-          document.getElementById("navAdminBtn").classList.add("hidden");
+          // Do not revoke a previously unlocked device's tab visibility.
+          // On a first-time device, the tab remains hidden because no verified flag exists.
+          document.getElementById("navAdminBtn").classList.toggle(
+            "hidden",
+            localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) !== "true"
+          );
 
           if (isInitialUnlock) {
             document.getElementById("adminDashboard").classList.add("hidden");
@@ -2369,7 +2375,9 @@
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
 
-          // Reveal the Admin navigation tab only after successful server-side PIN verification.
+          // Permanently enable Admin tab visibility on this device only after
+          // successful server-side PIN verification.
+          localStorage.setItem(ADMIN_DEVICE_UNLOCK_KEY, "true");
           document.getElementById("navAdminBtn").classList.remove("hidden");
 
           // Clear the visible PIN field after successful authentication.
@@ -2380,7 +2388,12 @@
         if (isInitialUnlock) {
           // A network failure is not a successful PIN verification.
           adminPinSession = "";
-          document.getElementById("navAdminBtn").classList.add("hidden");
+          // A network error must not enable a first-time device, but must not
+          // hide the tab on a device that was already verified previously.
+          document.getElementById("navAdminBtn").classList.toggle(
+            "hidden",
+            localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) !== "true"
+          );
           document.getElementById("adminDashboard").classList.add("hidden");
           document.getElementById("adminPinGate").classList.remove("hidden");
           document.getElementById("adminPinInput").value = "";
