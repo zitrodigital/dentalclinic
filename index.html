@@ -116,7 +116,7 @@
         <span class="text-xs sm:text-sm text-slate-700 font-semibold truncate">Modern Care & Aesthetics</span>
       </a>
 
-      <!-- Right Actions & Navigation (Clients only see Appointment & My Appointments) -->
+      <!-- Right Actions & Navigation (Patients only see Appointment & My Appointments; Admin appears only after valid PIN) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="installAppBtn" type="button" onclick="triggerInstallApp()"
           class="hidden items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-2 rounded-xl transition">
@@ -598,7 +598,7 @@
     </div>
   </div>
 
-    <!-- ==================== FULLSCREEN QR LIGHTBOX MODAL ==================== -->
+  <!-- ==================== FULLSCREEN QR LIGHTBOX MODAL ==================== -->
   <div id="fullscreenQrModal" onclick="closeFullscreenQr()" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-white p-6 text-center select-none">
     <div class="w-full max-w-md flex items-center justify-between mb-4">
       <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Check-In Pass</span>
@@ -938,30 +938,31 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
 
-    // Admin tab visibility is enabled permanently on this device only after
-    // the backend successfully verifies the Admin PIN for the first time.
-    // This is a device-level visibility preference, not an authenticated session.
-    const ADMIN_DEVICE_UNLOCK_KEY = "dc_admin_device_unlocked_v2";
+    // Clean up any legacy device flag so patients on mobile/laptop never see the Admin tab at first glance
+    localStorage.removeItem("dc_admin_device");
 
+    // Reveal Admin tab ONLY after Admin PIN is verified (never on initial load or mere 5x tap)
     function checkAdminTabVisibility() {
-      const adminBtn = document.getElementById("navAdminBtn");
-      if (!adminBtn) return;
-
-      // Ignore the old dc_admin_device flag because earlier versions set it
-      // before PIN verification. Only the new verified-unlock flag is trusted.
-      const deviceWasUnlocked = localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) === "true";
-      adminBtn.classList.toggle("hidden", !deviceWasUnlocked);
+      const params = new URLSearchParams(window.location.search);
+      const isAdminUrl = params.get("mode") === "admin" || window.location.hash === "#admin";
+      if (adminPinSession) {
+        document.getElementById("navAdminBtn").classList.remove("hidden");
+      } else {
+        document.getElementById("navAdminBtn").classList.add("hidden");
+      }
+      if (isAdminUrl) {
+        switchView("admin");
+      }
     }
 
-    // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub.
-    // This gesture must never reveal or persist the Admin tab.
+    // Hidden 5-tap gesture on the clinic logo/header opens the 2-option Zitro Digital Control Hub ONLY
+    // The Admin tab in navigation stays hidden until the user enters a valid Admin PIN
     function handleBrandTap(e) {
       e.preventDefault();
       switchView("home");
       brandTapCount++;
       clearTimeout(brandTapTimer);
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1800);
-
       if (brandTapCount >= 5) {
         brandTapCount = 0;
         openControlHubModal();
@@ -1056,7 +1057,10 @@
         }
       } else if (view === "admin") {
         document.getElementById("viewAdmin").classList.remove("hidden");
-        document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+        if (adminPinSession) {
+          document.getElementById("navAdminBtn").classList.remove("hidden");
+          document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+        }
         updateLastSyncedIndicator();
       }
     }
@@ -1077,6 +1081,7 @@
       refreshSelectedCardStates();
     });
     loadAvailableSlots(today, "preferredTime");
+
     const DEFAULT_SERVICES_FALLBACK = [
       {
         serviceId: "SRV-001",
@@ -1155,6 +1160,7 @@
     };
 
     let clinicBranchesList = JSON.parse(localStorage.getItem("dc_clinic_branches") || "null") || [...DEFAULT_BRANCHES_FALLBACK];
+    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
     if (
       Array.isArray(clinicBranchesList) &&
       clinicBranchesList.length === 2 &&
@@ -1169,7 +1175,6 @@
       localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
       localStorage.setItem("dc_selected_branch_id", selectedBranchId);
     }
-    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
     let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
 
     function ensureBranchServiceDefaults() {
@@ -1470,7 +1475,7 @@
               ✏️ Edit
             </button>
             ${clinicBranchesList.length > 1 ? `
-              <button type="button" onclick="deleteClinicBranch('${escapeHtml(br.branchId)}', '${escapeHtml(br.name).replace(/'/g, "\'")}')"
+              <button type="button" onclick="deleteClinicBranch('${escapeHtml(br.branchId)}', '${escapeHtml(br.name).replace(/'/g, "\\'")}')"
                 class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
                 🗑 Delete
               </button>
@@ -1593,7 +1598,6 @@
         return true;
       }
       isSyncingBranches = true;
-      const snapshotBranches = JSON.parse(JSON.stringify(clinicBranchesList));
       const snapshotMap = JSON.parse(JSON.stringify(branchServiceMap));
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
@@ -1637,7 +1641,6 @@
       scheduleBranchBackendSync(300);
     }
 
-
     let clinicServicesList = JSON.parse(localStorage.getItem("dc_clinic_services") || "null") || [...DEFAULT_SERVICES_FALLBACK];
     let selectedServiceValue = "";
     let currentServicesPage = 0;
@@ -1645,7 +1648,6 @@
 
     async function loadAvailableSlots(dateStr, selectId) {
       const selectEl = document.getElementById(selectId);
-
       selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
 
       let available = [...DEFAULT_SLOTS];
@@ -1687,8 +1689,6 @@
         selectEl.appendChild(opt);
       });
     }
-
-
 
     function formatServiceOptionValue(srv) {
       return `${srv.name} (${srv.price} · ${srv.duration})`;
@@ -1778,7 +1778,7 @@
     function goToServicesPage(pageIdx) {
       const track = document.getElementById("servicesCarouselTrack");
       if (!track) return;
-      const slideWidth = track.clientWidth + 16; // includes gap-4 (16px)
+      const slideWidth = track.clientWidth + 16;
       track.scrollTo({ left: pageIdx * slideWidth, behavior: "smooth" });
       currentServicesPage = pageIdx;
       updateServicesPagerState();
@@ -1912,7 +1912,7 @@
               class="bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
               ✏️ Edit
             </button>
-            <button type="button" onclick="deleteClinicService('${escapeHtml(srv.serviceId)}', '${escapeHtml(srv.name).replace(/'/g, "\'")}')"
+            <button type="button" onclick="deleteClinicService('${escapeHtml(srv.serviceId)}', '${escapeHtml(srv.name).replace(/'/g, "\\'")}')"
               class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
               🗑 Delete
             </button>
@@ -2080,7 +2080,6 @@
           }
           bookingResult = resJson.booking;
         } else {
-          // Offline fallback + local queue
           const offlineId = "DC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
           bookingResult = { ...payload, bookingId: offlineId, status: "Pending (Offline)" };
           const queue = JSON.parse(localStorage.getItem("mca_offline_queue") || "[]");
@@ -2088,7 +2087,6 @@
           localStorage.setItem("mca_offline_queue", JSON.stringify(queue));
         }
 
-        // Save locally for instant Customer Dashboard access
         saveLocalBooking(bookingResult);
         localStorage.setItem("mca_last_lookup", payload.email || payload.mobileNumber);
 
@@ -2145,7 +2143,7 @@
       localStorage.setItem("mca_my_bookings", JSON.stringify(filtered));
     }
 
-    // ==================== CUSTOMER DASHBOARD (UPCOMING, RESCHEDULE, CANCEL, QR) ====================
+    // ==================== CUSTOMER DASHBOARD ====================
     function handleCustomerLookup(e) {
       e.preventDefault();
       const query = document.getElementById("lookupInput").value.trim();
@@ -2320,18 +2318,9 @@
     // ==================== STAFF / ADMIN DASHBOARD & QR SCANNER ====================
     function unlockAdmin(e) {
       e.preventDefault();
-
-      const pinInput = document.getElementById("adminPinInput");
-      const pin = pinInput.value.trim();
-
+      const pin = document.getElementById("adminPinInput").value.trim();
       if (!pin) return;
-
-      // Keep the dashboard locked while verifying the PIN.
-      // If this device was previously unlocked, keep its Admin tab visible.
       adminPinSession = pin;
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("adminPinGate").classList.remove("hidden");
-
       loadAdminBookings(true);
     }
 
@@ -2346,20 +2335,8 @@
         const data = await res.json();
         if (data.status !== "success") {
           if (!isSilentAuto) alert(data.message || "Invalid Admin PIN.");
-
           adminPinSession = "";
-          // Do not revoke a previously unlocked device's tab visibility.
-          // On a first-time device, the tab remains hidden because no verified flag exists.
-          document.getElementById("navAdminBtn").classList.toggle(
-            "hidden",
-            localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) !== "true"
-          );
-
-          if (isInitialUnlock) {
-            document.getElementById("adminDashboard").classList.add("hidden");
-            document.getElementById("adminPinGate").classList.remove("hidden");
-            document.getElementById("adminPinInput").value = "";
-          }
+          document.getElementById("navAdminBtn").classList.add("hidden");
           return;
         }
 
@@ -2372,33 +2349,14 @@
         hasSettingsPasswordFlag = Boolean(data.hasSettingsPassword);
         updateLastSyncedIndicator(new Date().toISOString());
         if (isInitialUnlock) {
+          const adminNavBtn = document.getElementById("navAdminBtn");
+          adminNavBtn.classList.remove("hidden");
+          adminNavBtn.classList.add("bg-brand-50", "text-brand-700");
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
-
-          // Permanently enable Admin tab visibility on this device only after
-          // successful server-side PIN verification.
-          localStorage.setItem(ADMIN_DEVICE_UNLOCK_KEY, "true");
-          document.getElementById("navAdminBtn").classList.remove("hidden");
-
-          // Clear the visible PIN field after successful authentication.
-          document.getElementById("adminPinInput").value = "";
         }
         renderAdminTable();
       } catch (err) {
-        if (isInitialUnlock) {
-          // A network failure is not a successful PIN verification.
-          adminPinSession = "";
-          // A network error must not enable a first-time device, but must not
-          // hide the tab on a device that was already verified previously.
-          document.getElementById("navAdminBtn").classList.toggle(
-            "hidden",
-            localStorage.getItem(ADMIN_DEVICE_UNLOCK_KEY) !== "true"
-          );
-          document.getElementById("adminDashboard").classList.add("hidden");
-          document.getElementById("adminPinGate").classList.remove("hidden");
-          document.getElementById("adminPinInput").value = "";
-        }
-
         if (!isSilentAuto) {
           alert("Unable to load admin records. Please check your internet connection.");
         }
@@ -2473,7 +2431,6 @@
       if (bId) {
         return bId === targetBranchId;
       }
-      // Legacy bookings without branchId fall back to Primary/Main branch
       const isPrimaryTarget = clinicBranchesList[0] && clinicBranchesList[0].branchId === targetBranchId;
       if (targetName && bName) {
         return bName === targetName;
@@ -2500,7 +2457,6 @@
         return matchesBranch && matchesSearch && matchesDate && matchesStatus;
       });
 
-      // Auto-arrange: 1. Completed -> 2. Pending -> 3. Confirmed -> 4. Cancelled
       const sorted = filtered.slice().reverse().sort((a, b) => {
         const rankA = STATUS_SORT_ORDER[a.status] || 99;
         const rankB = STATUS_SORT_ORDER[b.status] || 99;
@@ -2624,7 +2580,7 @@
       }
     }
 
-    // ==================== QR CODE SCANNER (STAFF CHECK-IN) ====================
+    // ==================== QR CODE SCANNER ====================
     function toggleQrScanner() {
       const container = document.getElementById("qrScannerContainer");
       if (!container.classList.contains("hidden")) {
