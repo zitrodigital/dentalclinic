@@ -1,397 +1,547 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dental Clinic — Appointment Booking & Check-In</title>
+  <meta name="theme-color" content="#0284c7" />
+  <title>Dental Clinic | Gentle & Modern Dental Care</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./images/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./images/logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dental Clinic" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
           colors: {
             brand: {
-              50: "#eef6f1",
-              100: "#d6eae0",
-              200: "#b0d5c3",
-              300: "#7eb99f",
-              400: "#4f9879",
-              500: "#327c5e",
-              600: "#24634a",
-              700: "#1d4f3c",
-              800: "#194032",
-              900: "#15352a"
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#1e40af',
+              900: '#1e3a8a',
             }
           }
         }
       }
-    };
+    }
   </script>
   <style>
-    body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    body { background-color: #f8fafc; color: #1e293b; }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    .font-display {
-      font-weight: 700;
-      letter-spacing: -0.015em;
+    .service-card {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(2, 132, 199, 0.18);
     }
     .service-card.selected {
-      border-color: #24634a;
-      background-color: #f4faf7;
-      box-shadow: 0 0 0 2px rgba(36, 99, 74, 0.22);
+      border-color: #0284c7;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.24), 0 10px 20px -10px rgba(2, 132, 199, 0.2);
+    }
+    .hero-surface {
+      background: radial-gradient(circle at 90% 15%, rgba(14, 165, 233, 0.11), transparent 45%),
+                  linear-gradient(135deg, #ffffff 0%, #f8fcff 55%, #f0f9ff 100%);
+    }
+    .services-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .services-carousel-track::-webkit-scrollbar {
+      display: none;
     }
     .services-carousel-page {
-      min-width: 100%;
+      flex: 0 0 100%;
+      width: 100%;
       scroll-snap-align: start;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printableReport, #printableReport * { visibility: visible; }
+      #printableReport { position: absolute; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
 
-  <!-- ==================== OFFLINE BANNER ==================== -->
-  <div id="offlineBanner" class="hidden bg-amber-600 text-white text-xs font-medium text-center py-2 px-4">
-    You are currently offline. Bookings can be queued locally and synced once reconnected.
+  <!-- Offline Status Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-medium text-center py-2 px-4 sticky top-0 z-50">
+    Offline Mode: Weak or no internet connection. Changes are saved locally on your device and will sync automatically once online.
   </div>
 
-  <!-- ==================== TOP NAVIGATION ==================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#home" onclick="handleBrandTap(event)" class="flex items-center gap-2.5 select-none">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-base shadow-xs">
-          DC
+  <!-- Sticky Navigation -->
+  <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo + Business Name side by side -->
+      <a href="#" onclick="handleBrandTap(event)" class="flex items-center gap-2.5 min-w-0 select-none">
+        <img
+          id="clinicLogo"
+          src="images/logo.png"
+          alt="Dental Clinic Logo"
+          class="h-10 w-auto max-w-[140px] object-contain shrink-0"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
+        />
+        <div id="logoFallback" class="hidden w-9 h-9 rounded-xl bg-brand-600 text-white items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5c-2.5 0-4.5 1.8-4.5 4.2 0 1.4.6 2.6 1 3.9.5 1.6.7 3.9 1.7 3.9.9 0 1.1-1.9 1.8-1.9s.9 1.9 1.8 1.9c1 0 1.2-2.3 1.7-3.9.4-1.3 1-2.5 1-3.9 0-2.4-2-4.2-4.5-4.2z"/>
+          </svg>
         </div>
-        <div>
-          <span class="font-display text-slate-900 text-base block leading-tight">Dental Clinic</span>
-          <span class="text-[11px] text-slate-500 block leading-tight">Appointments & Check-In</span>
-        </div>
+        <span class="text-xs sm:text-sm text-slate-700 font-semibold truncate">Modern Care & Aesthetics</span>
       </a>
 
-      <nav class="flex items-center gap-1.5 sm:gap-2">
-        <button type="button" id="navHomeBtn" onclick="switchView('home')"
-          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-brand-50 text-brand-700 transition">
-          Book Visit
+      <!-- Right Actions & Navigation (Clients only see Appointment & My Appointments) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="installAppBtn" type="button" onclick="triggerInstallApp()"
+          class="hidden items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-2 rounded-xl transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          <span>Install App</span>
         </button>
-        <button type="button" id="navCustomerBtn" onclick="switchView('customer')"
-          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          My Booking
+
+        <button type="button" onclick="switchView('home')" id="navHomeBtn"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl bg-brand-50 text-brand-700 transition">
+          Appointment
         </button>
-        <button type="button" id="navAdminBtn" onclick="switchView('admin')"
-          class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+
+        <button type="button" onclick="switchView('customer')" id="navCustomerBtn"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+          My Appointments
+        </button>
+
+        <button type="button" onclick="switchView('admin')" id="navAdminBtn"
+          class="hidden text-xs sm:text-sm font-medium px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
           Admin
         </button>
-        <button type="button" id="installAppBtn" onclick="triggerInstallApp()"
-          class="hidden items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-2 rounded-xl transition">
-          Install App
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== VIEW 1: PATIENT HOME & BOOKING ==================== -->
-  <main id="viewHome" class="flex-1">
-    <!-- Hero Section -->
-    <section class="bg-white border-b border-slate-200/70 py-10 sm:py-14 px-4 sm:px-6">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7 space-y-4">
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
-            Online Appointment & QR Check-In
-          </span>
-          <h1 class="font-display text-3xl sm:text-4xl text-slate-900 leading-tight">
-            Gentle, modern dental care on your schedule.
-          </h1>
-          <p class="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-            Pick your treatment, choose an open time slot, and get an instant QR pass for quick front-desk check-in.
-          </p>
-          <div class="pt-2 flex flex-wrap gap-3">
-            <a href="#book"
-              class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-xs transition">
-              Book Appointment
-            </a>
-            <button type="button" onclick="switchView('customer')"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold px-5 py-3 rounded-xl transition">
-              Look Up My Booking
-            </button>
-          </div>
-        </div>
+  <!-- ==================== VIEW 1: HOMEPAGE & BOOKING ==================== -->
+  <main id="viewHome">
+    <!-- Hero & Clinic Info -->
+    <section class="pt-6 pb-10 sm:pt-10 sm:pb-12 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="hero-surface rounded-3xl border border-slate-200/90 p-6 sm:p-9 shadow-sm relative overflow-hidden">
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/70 text-brand-700 text-xs font-medium mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Real-Time Slot Availability · Instant QR Pass
+              </div>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                Healthy, confident smiles made simple and stress-free.
+              </h1>
+              <p class="mt-3.5 text-slate-600 text-sm sm:text-base leading-relaxed">
+                Welcome to <strong>Dental Clinic</strong>. Book your dental appointment online, manage or reschedule your visit anytime, and enjoy seamless QR check-in upon arrival.
+              </p>
 
-        <div class="lg:col-span-5">
-          <div class="bg-slate-50 rounded-3xl border border-slate-200/80 p-5 sm:p-6 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Clinic Hours & Support</div>
-            <div class="text-sm font-semibold text-slate-900">Monday – Saturday · 9:00 AM – 6:00 PM</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Need to move or cancel an existing schedule? Open <strong>My Booking</strong> anytime using your email or mobile number.
-            </p>
-            <div class="pt-2 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between">
-              <span>Front Desk Line</span>
-              <span class="font-mono font-semibold text-slate-800">0917-123-4567</span>
+              <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                <a href="#book" class="inline-flex items-center justify-center bg-brand-600 hover:bg-brand-700 text-white font-display font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm shadow-brand-600/20 transition">
+                  Book an Appointment
+                </a>
+                <a href="#services" class="inline-flex items-center justify-center bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs sm:text-sm px-4 py-3 rounded-xl transition">
+                  Explore Services & Rates
+                </a>
+              </div>
+
+              <!-- Clinic Metadata Pills -->
+              <div class="mt-6 pt-5 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-sm">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-white border border-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900 text-xs">Operating Hours</p>
+                    <p class="text-slate-500 text-xs mt-0.5">Mon – Sat: 9 AM – 6 PM</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-white border border-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900 text-xs">Contact Number</p>
+                    <p class="text-slate-500 text-xs mt-0.5">0917-123-4567</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-white border border-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900 text-xs">Clinic Location</p>
+                    <p class="text-slate-500 text-xs mt-0.5">2F Wellness Plaza, Ortigas</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Care Highlights Panel -->
+            <div class="lg:col-span-5">
+              <div class="bg-white/90 rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span class="font-display font-bold text-slate-900 text-sm">Patient Care Standards</span>
+                  <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">Clinic Ready</span>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Gentle & Comfort-First Care</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Clear treatment walkthroughs and pain-minimized procedures.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Transparent Rates & Open Slots</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Upfront service pricing with real-time slot checks—no double booking.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Instant Digital QR Pass</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Show your QR code at reception for fast check-in and easy rescheduling.</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Branch Selector (Shown when multiple branches are configured) -->
-    <section id="branchSelectorCard" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-8">
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- Services Section (4 Cards per Page · Swipe Right/Left for More) -->
+    <section id="services" class="pb-12 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-2">
           <div>
-            <span id="step1EyebrowLabel" class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Step 1 · Select Branch & Treatment</span>
-            <h2 class="font-display text-lg text-slate-900">Choose a Clinic Branch</h2>
+            <span id="step1EyebrowLabel" class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1 · Select Treatment</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Dental Services & Rates</h2>
           </div>
-          <span id="branchAvailabilityHint" class="text-xs text-slate-500"></span>
+          <div class="flex items-center justify-between sm:justify-end gap-3">
+            <p class="text-xs sm:text-sm text-slate-500">Swipe sideways or tap arrows to view more services.</p>
+          </div>
         </div>
-        <div id="branchPillsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
-        <select id="branchSelect" class="hidden" aria-hidden="true"></select>
-      </div>
-    </section>
 
-    <!-- Services Showcase Carousel -->
-    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-      <div class="flex items-end justify-between gap-4 mb-5">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Treatments & Rates</span>
-          <h2 class="font-display text-2xl text-slate-900">Dental Services</h2>
+        <!-- Branch Selector Strip -->
+        <div id="branchSelectorCard" class="mb-6 p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <label for="branchSelect" class="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Clinic Branch
+            </label>
+            <span id="branchAvailabilityHint" class="text-xs text-slate-500">
+              Showing treatments available at selected branch
+            </span>
+          </div>
+          <div id="branchPillsContainer" class="flex flex-wrap gap-2"></div>
+          <select id="branchSelect" onchange="handleBranchSelectionChange(this.value)" class="hidden"></select>
         </div>
-        <p class="text-xs text-slate-500 hidden sm:block">Tap a service card to pre-fill the booking form below.</p>
-      </div>
 
-      <div id="servicesCarouselTrack" onscroll="handleServicesCarouselScroll()"
-        class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2"></div>
+        <!-- Horizontal Swipeable Track (each slide holds up to 4 cards in 2x2 grid) -->
+        <div id="servicesCarouselTrack" onscroll="handleServicesCarouselScroll()" class="services-carousel-track gap-4"></div>
 
-      <div id="servicesPaginationBar" class="hidden mt-4 flex items-center justify-between gap-3">
-        <span id="servicesPageLabel" class="text-xs text-slate-500">Page 1 of 1</span>
-        <div id="servicesPageDots" class="flex items-center gap-1.5"></div>
-        <div class="flex items-center gap-2">
+        <!-- Carousel Pagination Controls -->
+        <div id="servicesPaginationBar" class="mt-5 flex items-center justify-between gap-3">
           <button type="button" id="servicesPrevBtn" onclick="scrollServicesPage(-1)"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 disabled:opacity-40">
-            ← Prev
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition">
+            ← Previous
           </button>
+
+          <div class="flex flex-col items-center gap-1.5">
+            <div id="servicesPageDots" class="flex items-center gap-1.5"></div>
+            <span id="servicesPageLabel" class="text-[11px] font-medium text-slate-500">Page 1 of 2</span>
+          </div>
+
           <button type="button" id="servicesNextBtn" onclick="scrollServicesPage(1)"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 disabled:opacity-40">
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-brand-700 border border-brand-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition">
             Next →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Booking Form -->
-    <section id="book" class="max-w-5xl mx-auto px-4 sm:px-6 pb-14">
-      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Appointment Request</span>
-            <h2 class="font-display text-2xl text-slate-900">Reserve Your Time Slot</h2>
-          </div>
-          <div class="text-left sm:text-right text-xs">
-            <div id="summaryServiceText" class="font-semibold text-slate-800">None yet — pick a service above or below</div>
-            <div id="summarySlotText" class="text-brand-700 font-medium mt-0.5"></div>
-          </div>
-        </div>
-
-        <form id="bookingForm" class="mt-6 space-y-5">
-          <div id="bookingBranchFieldGroup" class="hidden">
-            <label for="bookingBranch" class="block text-xs font-semibold text-slate-700 mb-1.5">Clinic Branch</label>
-            <select id="bookingBranch" onchange="handleBranchSelectionChange(this.value)"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none"></select>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
-              <input type="text" id="fullName" required placeholder="e.g., Maria Santos"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="mobileNumber" class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number <span class="text-rose-500">*</span></label>
-              <input type="tel" id="mobileNumber" required placeholder="0917-123-4567"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+    <!-- Appointment Form Section -->
+    <section id="book" class="pb-20 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
+          <div class="mb-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 2 · Patient Details</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Book Your Appointment</h2>
+            <p class="text-sm text-slate-500 mt-1">Occupied time slots are automatically hidden to prevent double booking.</p>
+            <div id="bookingSelectionSummary" class="mt-4 p-3 rounded-2xl bg-brand-50/70 border border-brand-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-600">Selected: <strong id="summaryServiceText" class="text-brand-800">None yet — pick a service above or below</strong></span>
+              <span id="summarySlotText" class="font-medium text-slate-600"></span>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address (Optional)</label>
-              <input type="email" id="email" placeholder="maria@example.com"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+          <form id="bookingForm" class="space-y-5">
+            <!-- Branch Selection (Shown only when clinic has 2+ branches) -->
+            <div id="bookingBranchFieldGroup" class="hidden">
+              <label for="bookingBranch" class="block text-sm font-medium text-slate-700 mb-1.5">Clinic Branch <span class="text-rose-500">*</span></label>
+              <select id="bookingBranch" name="branch" onchange="handleBranchSelectionChange(this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
+              </select>
             </div>
+
+            <!-- Service Selection -->
             <div>
-              <label for="service" class="block text-xs font-semibold text-slate-700 mb-1.5">Dental Service <span class="text-rose-500">*</span></label>
-              <select id="service" required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+              <label for="service" class="block text-sm font-medium text-slate-700 mb-1.5">Dental Service <span class="text-rose-500">*</span></label>
+              <select id="service" name="service" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
                 <option value="" disabled selected>Choose a service...</option>
+                <option value="Teeth Cleaning (₱800 · 30 mins)">Teeth Cleaning — ₱800 (30 Minutes)</option>
+                <option value="Tooth Extraction (₱1,200 · 45 mins)">Tooth Extraction — ₱1,200 (45 Minutes)</option>
+                <option value="Braces Consultation (₱500 · 30 mins)">Braces Consultation — ₱500 (30 Minutes)</option>
+                <option value="Root Canal (₱4,500 · 60 mins)">Root Canal — ₱4,500 (60 Minutes)</option>
               </select>
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="preferredDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Date <span class="text-rose-500">*</span></label>
-              <input type="date" id="preferredDate" required
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <!-- Preferred Date & Dynamic Slot Availability -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="preferredDate" class="block text-sm font-medium text-slate-700 mb-1.5">Preferred Date <span class="text-rose-500">*</span></label>
+                <input type="date" id="preferredDate" name="preferredDate" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
+
+              <div>
+                <label for="preferredTime" class="block text-sm font-medium text-slate-700 mb-1.5">Available Time Slots <span class="text-rose-500">*</span></label>
+                <select id="preferredTime" name="preferredTime" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition">
+                  <option value="" disabled selected>Select available time...</option>
+                </select>
+              </div>
             </div>
+
+            <!-- Full Name -->
             <div>
-              <label for="preferredTime" class="block text-xs font-semibold text-slate-700 mb-1.5">Available Time Slot <span class="text-rose-500">*</span></label>
-              <select id="preferredTime" required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
-                <option value="" disabled selected>Select available time...</option>
-              </select>
+              <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="fullName" name="fullName" placeholder="e.g., Juan Dela Cruz" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
             </div>
-          </div>
 
-          <div>
-            <label for="message" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes or Symptoms (Optional)</label>
-            <textarea id="message" rows="3" placeholder="Share any tooth sensitivity, pain, or questions for the dentist..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none"></textarea>
-          </div>
+            <!-- Mobile Number & Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="mobileNumber" class="block text-sm font-medium text-slate-700 mb-1.5">Mobile Number <span class="text-rose-500">*</span></label>
+                <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="0917 123 4567" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
 
-          <div class="pt-2 flex justify-end">
-            <button type="submit" id="submitBtn"
-              class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold text-sm px-6 py-3 rounded-xl transition">
-              <span id="btnText">Confirm Appointment Request</span>
-              <span id="btnSpinner" class="hidden w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
-            </button>
-          </div>
-        </form>
+              <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                <input type="email" id="email" name="email" placeholder="juan@example.com" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Message / Notes -->
+            <div>
+              <label for="message" class="block text-sm font-medium text-slate-700 mb-1.5">Message / Concerns <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <textarea id="message" name="message" rows="3" placeholder="Any tooth sensitivity, questions, or special requests..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2">
+              <button type="submit" id="submitBtn"
+                class="w-full bg-brand-600 hover:bg-brand-700 text-white font-display font-semibold py-3.5 px-6 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 text-base disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="btnText">Confirm Appointment Request</span>
+                <svg id="btnSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              </button>
+              <p class="text-center text-xs text-slate-400 mt-3">
+                No upfront payment required. Pay at the clinic after your visit.
+              </p>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== VIEW 2: CUSTOMER BOOKING LOOKUP ==================== -->
-  <section id="viewCustomer" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10">
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6">
-      <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Patient Portal</span>
-        <h2 class="font-display text-2xl text-slate-900">My Appointments</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          Look up your booking by mobile number or email to view your QR pass, reschedule, or cancel.
-        </p>
-      </div>
+  <!-- ==================== VIEW 2: CUSTOMER DASHBOARD ==================== -->
+  <section id="viewCustomer" class="hidden py-10 px-4 sm:px-6 min-h-[75vh]">
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Portal</span>
+        <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">My Appointments & QR Pass</h2>
+        <p class="text-sm text-slate-500 mt-1">Enter your Email Address, Mobile Number, or Booking ID to view, reschedule, or cancel your appointment.</p>
 
-      <form onsubmit="handleCustomerLookup(event)" class="flex flex-col sm:flex-row gap-2.5">
-        <input type="text" id="lookupInput" required placeholder="Enter mobile number (e.g., 0917-123-4567) or email..."
-          class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
-        <button type="submit"
-          class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shrink-0">
-          Find Booking
-        </button>
-      </form>
+        <form onsubmit="handleCustomerLookup(event)" class="mt-5 flex flex-col sm:flex-row gap-3">
+          <input type="text" id="lookupInput" placeholder="e.g., juan@example.com or 09171234567" required
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none" />
+          <button type="submit" id="lookupBtn"
+            class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 py-3 rounded-xl text-sm transition shrink-0">
+            Find My Bookings
+          </button>
+        </form>
 
-      <div id="customerBookingsList" class="space-y-4">
-        <p class="text-xs text-slate-400">Enter your mobile number or email above to view your appointments.</p>
+        <div id="customerBookingsList" class="mt-6 space-y-4"></div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== VIEW 3: ADMIN / STAFF DASHBOARD ==================== -->
-  <section id="viewAdmin" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
-    <!-- PIN Gate -->
-    <div id="adminPinGate" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8">
-      <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Clinic Staff Only</span>
-      <h2 class="font-display text-2xl text-slate-900 mt-1">Admin Sign-In</h2>
-      <p class="text-xs text-slate-500 mt-1">Enter the 4–6 digit Admin PIN to manage bookings, scan QR check-ins, and update clinic settings.</p>
-
-      <form onsubmit="unlockAdmin(event)" class="mt-5 space-y-4">
-        <div>
-          <label for="adminPinInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Admin PIN</label>
-          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" required placeholder="••••"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest focus:border-brand-600 focus:outline-none" />
+  <!-- ==================== VIEW 3: STAFF / ADMIN PORTAL & QR SCANNER ==================== -->
+  <section id="viewAdmin" class="hidden py-10 px-4 sm:px-6 min-h-[75vh]">
+    <div class="max-w-5xl mx-auto">
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-sm p-7 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+          🔒
         </div>
-        <button type="submit" id="unlockAdminSubmitBtn"
-          class="w-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
-          Unlock Admin Dashboard
-        </button>
-      </form>
-    </div>
-
-    <!-- Unlocked Admin Dashboard -->
-    <div id="adminDashboard" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Front Desk Operations</span>
-          <h2 class="font-display text-2xl text-slate-900">Appointment Manager</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Last synced: <span id="lastSyncIndicator" class="font-medium text-slate-700">Not synced yet</span></p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="syncNowBtn" onclick="manualSyncAdminBookings()"
-            class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            ↻ Sync now
+        <h2 class="font-display text-xl font-bold text-slate-900">Admin Access</h2>
+        <p class="text-xs text-slate-500 mt-1">Enter your Admin PIN to manage appointments or scan patient QR codes.</p>
+        <form onsubmit="unlockAdmin(event)" class="mt-5 space-y-3">
+          <input type="password" id="adminPinInput" maxlength="6" inputmode="numeric" placeholder="••••" required
+            class="w-full text-center tracking-[0.5em] text-xl font-bold rounded-xl border border-slate-300 px-4 py-3 focus:border-brand-600 focus:outline-none" />
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl text-sm transition">
+            Unlock Admin Dashboard
           </button>
-          <button type="button" onclick="toggleQrScanner()"
-            class="bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            📷 Scan QR Check-In
-          </button>
-          <button type="button" onclick="openManageServicesModal()"
-            class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            🦷 Services
-          </button>
-          <button type="button" onclick="openSettingsModal()"
-            class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            ⚙️ Settings
-          </button>
-          <button type="button" onclick="lockAndHideAdminTab()"
-            class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            🔒 Lock Admin
-          </button>
-        </div>
+        </form>
       </div>
 
-      <!-- Multi-Branch Monitor Selector -->
-      <div id="adminBranchMonitorBar" class="hidden bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div id="adminBranchPills" class="flex flex-wrap gap-2"></div>
-        <span id="adminBranchMonitorHint" class="text-xs text-slate-500"></span>
-      </div>
-
-      <!-- QR Scanner Box -->
-      <div id="qrScannerContainer" class="hidden bg-white rounded-3xl border border-slate-200/90 p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-display font-bold text-slate-900 text-sm">Patient QR Code Scanner</h3>
-            <p class="text-xs text-slate-500">Point camera at patient's booking QR code to mark arrival.</p>
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <!-- Top Controls -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Clinic Operations</span>
+              <h2 class="font-display text-2xl font-bold text-slate-900">Bookings & QR Check-In</h2>
+              <div class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                <span class="text-slate-500">🕒 Last synced:</span>
+                <span id="lastSyncIndicator" class="font-semibold text-slate-900">Not synced yet</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleQrScanner()" id="scanQrBtn"
+                class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                📷 Scan Patient QR
+              </button>
+              <button type="button" onclick="openManageServicesModal()"
+                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                🦷 Manage Services
+              </button>
+              <button type="button" onclick="openSettingsModal()"
+                class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                ⚙️ Admin Settings
+              </button>
+              <button type="button" onclick="manualSyncAdminBookings()" id="syncNowBtn"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                ↻ Sync now
+              </button>
+              <button type="button" onclick="window.print()"
+                class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                🖨 Print Report
+              </button>
+            </div>
           </div>
-          <button type="button" onclick="stopQrScanner()" class="text-xs font-semibold text-rose-600 hover:underline">Stop Camera</button>
-        </div>
-        <div id="qrReader" class="max-w-sm mx-auto rounded-2xl overflow-hidden border border-slate-200"></div>
-      </div>
 
-      <!-- Filters -->
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search name, mobile, ID, service..."
-          class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
-        <input type="date" id="adminDateFilter" onchange="renderAdminTable()"
-          class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
-        <select id="adminStatusFilter" onchange="renderAdminTable()"
-          class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-600 focus:outline-none">
-          <option value="ALL">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Completed">Completed</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-      </div>
+          <!-- QR Scanner Box -->
+          <div id="qrScannerContainer" class="hidden mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-semibold text-slate-800">Point the Camera at the Patient's QR Code</p>
+              <button type="button" onclick="stopQrScanner()" class="text-xs text-rose-600 font-medium">Close Scanner</button>
+            </div>
+            <div id="qrReader" class="max-w-sm mx-auto rounded-xl overflow-hidden"></div>
+            <div class="mt-3 flex gap-2 max-w-sm mx-auto">
+              <input type="text" id="manualQrInput" placeholder="Or enter Booking ID (e.g. DC-2026-1234)"
+                class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+              <button type="button" onclick="processCheckIn(document.getElementById('manualQrInput').value)"
+                class="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-xl">
+                Check-In
+              </button>
+            </div>
+          </div>
 
-      <!-- Printable Report Table -->
-      <div id="printableReport" class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="font-display font-bold text-slate-900">Dental Clinic — Appointment Schedule</h3>
-          <span id="adminCountBadge" class="text-xs font-medium text-slate-500">0 bookings</span>
+          <!-- Branch Monitoring Selector (Shown when 2+ branches exist) -->
+          <div id="adminBranchMonitorBar" class="hidden mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Monitor Clinic Branch</span>
+              <span id="adminBranchMonitorHint" class="text-xs text-slate-500">Showing bookings for selected branch</span>
+            </div>
+            <div id="adminBranchPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search patient name (e.g. Juan), phone, ID..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <input type="date" id="adminDateFilter" onchange="renderAdminTable()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <select id="adminStatusFilter" onchange="renderAdminTable()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-600 focus:outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th class="py-3 px-4">Booking ID</th>
-                <th class="py-3 px-4">Patient</th>
-                <th class="py-3 px-4">Service</th>
-                <th class="py-3 px-4">Schedule</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+
+        <!-- Printable Report Table -->
+        <div id="printableReport" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-display font-bold text-slate-900">Dental Clinic — Appointment Schedule</h3>
+            <span id="adminCountBadge" class="text-xs font-medium text-slate-500">0 bookings</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <th class="py-3 px-4">Booking ID</th>
+                  <th class="py-3 px-4">Patient</th>
+                  <th class="py-3 px-4">Service</th>
+                  <th class="py-3 px-4">Schedule</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -410,6 +560,7 @@
         Thank you, <span id="confName" class="font-semibold text-slate-800"></span>! Please present this QR code upon arriving at the clinic.
       </p>
 
+      <!-- QR Code Container -->
       <div class="mt-4 flex flex-col items-center justify-center bg-white p-3 rounded-2xl border border-slate-200 w-fit mx-auto">
         <div id="modalQrCode"></div>
         <span id="confBookingId" class="mt-2 text-xs font-mono font-bold text-brand-700"></span>
@@ -447,7 +598,7 @@
     </div>
   </div>
 
-  <!-- ==================== FULLSCREEN QR LIGHTBOX MODAL ==================== -->
+    <!-- ==================== FULLSCREEN QR LIGHTBOX MODAL ==================== -->
   <div id="fullscreenQrModal" onclick="closeFullscreenQr()" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-white p-6 text-center select-none">
     <div class="w-full max-w-md flex items-center justify-between mb-4">
       <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Patient Check-In Pass</span>
@@ -498,6 +649,7 @@
         <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
+      <!-- Step 1: Unlock Settings (if password is already set) -->
       <form id="settingsUnlockForm" onsubmit="verifySettingsAccess(event)" class="hidden mt-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
           This section is password-protected. Enter your <strong>Settings Password</strong> to continue.
@@ -513,11 +665,13 @@
         </div>
       </form>
 
+      <!-- Step 2: Set/Update Settings Password (2x visible) & Change Admin PIN (2x visible) -->
       <form id="settingsEditorForm" onsubmit="saveSecuritySettings(event)" class="hidden mt-5 space-y-5">
         <div id="firstTimeSetupBanner" class="hidden p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-xs text-brand-900">
           <strong>First-Time Setup:</strong> Create a Settings Password below (entered twice and visible so you can verify accuracy) to protect PIN changes.
         </div>
 
+        <!-- Settings Password Section -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-700" id="settingsPassSectionTitle">Set Settings Password</p>
           <div>
@@ -532,6 +686,7 @@
           </div>
         </div>
 
+        <!-- Admin PIN Section -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Admin PIN Code</p>
           <div>
@@ -546,6 +701,7 @@
           </div>
         </div>
 
+        <!-- Service Lineup Checklist per Branch (Admin Control) -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -554,6 +710,8 @@
             </div>
             <span id="branchCountBadge" class="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full shrink-0">0 branches</span>
           </div>
+
+          <!-- Per-Branch Service Checkboxes Only -->
           <div id="settingsBranchesList" class="space-y-2.5"></div>
         </div>
 
@@ -578,6 +736,7 @@
       </div>
 
       <div class="overflow-y-auto pr-1 space-y-5 mt-4 flex-1">
+        <!-- Add / Edit Service Form -->
         <form id="serviceEditorForm" onsubmit="submitServiceForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
             <p id="serviceFormTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add New Dental Service</p>
@@ -619,6 +778,7 @@
           </div>
         </form>
 
+        <!-- Current Services List -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Active Clinic Services</p>
@@ -642,6 +802,7 @@
       </div>
 
       <div class="space-y-3">
+        <!-- Option 1: Admin Dashboard & Settings -->
         <button type="button" onclick="closeControlHubModal(); switchView('admin');"
           class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg shrink-0">
@@ -649,10 +810,11 @@
           </div>
           <div>
             <p class="font-display font-bold text-slate-900 text-sm">Admin Dashboard & Settings</p>
-            <p class="text-xs text-slate-500 mt-0.5">Enter Admin PIN to unlock bookings, QR check-in, PIN & password, and service checklists.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Manage bookings, QR check-in, PIN & password, and service checklists.</p>
           </div>
         </button>
 
+        <!-- Option 2: Zitro Digital Branch Configuration -->
         <button type="button" onclick="closeControlHubModal(); openMultiBranchModal();"
           class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg shrink-0">
@@ -684,6 +846,7 @@
         <button type="button" onclick="closeMultiBranchModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
+      <!-- Step 1: Separate Password Gate -->
       <form id="multiBranchUnlockForm" onsubmit="verifyMultiBranchAccess(event)" class="mt-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
           <strong>Authorized Access Only:</strong> Enter the <strong>Zitro Digital Access Password</strong> to manage system settings.
@@ -699,7 +862,9 @@
         </div>
       </form>
 
+      <!-- Step 2: Unlocked Branch CRUD (Add, Edit, Delete Name & Address) -->
       <div id="multiBranchEditorPanel" class="hidden mt-5 space-y-4">
+        <!-- Add / Edit Branch Form -->
         <form onsubmit="submitBranchForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
             <p id="branchFormModeTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add Clinic Branch</p>
@@ -730,6 +895,7 @@
           </div>
         </form>
 
+        <!-- Existing Branches List -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Configured Clinic Branches</p>
@@ -754,7 +920,7 @@
   </footer>
 
   <script>
-    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
+    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT V2 WEB APP URL
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb6i-TZYDGQmoP8xBJqiI5zdq_kWh_vGVBxHyVChwqudZfWFob-nctj5c3GZ0TEbCDdw/exec";
 
     const DEFAULT_SLOTS = [
@@ -772,20 +938,22 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
 
+    // Reveal Admin tab only if ?mode=admin / #admin is in URL, or previously enabled on this clinic device
     function checkAdminTabVisibility() {
       const params = new URLSearchParams(window.location.search);
       const isAdminUrl = params.get("mode") === "admin" || window.location.hash === "#admin";
       if (isAdminUrl) {
-        switchView("admin");
-        return;
+        localStorage.setItem("dc_admin_device", "true");
       }
       if (localStorage.getItem("dc_admin_device") === "true") {
         document.getElementById("navAdminBtn").classList.remove("hidden");
-      } else {
-        document.getElementById("navAdminBtn").classList.add("hidden");
+      }
+      if (isAdminUrl) {
+        switchView("admin");
       }
     }
 
+    // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub
     function handleBrandTap(e) {
       e.preventDefault();
       switchView("home");
@@ -794,22 +962,14 @@
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1800);
       if (brandTapCount >= 5) {
         brandTapCount = 0;
+        const adminBtn = document.getElementById("navAdminBtn");
+        adminBtn.classList.remove("hidden");
+        localStorage.setItem("dc_admin_device", "true");
         openControlHubModal();
       }
     }
 
-    function lockAndHideAdminTab() {
-      stopQrScanner();
-      adminPinSession = "";
-      verifiedSettingsPassSession = "";
-      localStorage.removeItem("dc_admin_device");
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("adminPinGate").classList.remove("hidden");
-      document.getElementById("navAdminBtn").classList.add("hidden");
-      switchView("home");
-    }
-
+    // ==================== PWA & OFFLINE SUPPORT ====================
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -869,6 +1029,7 @@
       return GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT");
     }
 
+    // ==================== NAVIGATION ====================
     function switchView(view) {
       document.getElementById("viewHome").classList.add("hidden");
       document.getElementById("viewCustomer").classList.add("hidden");
@@ -896,14 +1057,12 @@
         }
       } else if (view === "admin") {
         document.getElementById("viewAdmin").classList.remove("hidden");
-        const navAdmin = document.getElementById("navAdminBtn");
-        if (!navAdmin.classList.contains("hidden")) {
-          navAdmin.classList.add("bg-brand-50", "text-brand-700");
-        }
+        document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
         updateLastSyncedIndicator();
       }
     }
 
+    // ==================== SLOT AVAILABILITY & FULLY BOOKED PREVENTION ====================
     const dateInput = document.getElementById("preferredDate");
     const today = new Date().toISOString().split("T")[0];
     dateInput.setAttribute("min", today);
@@ -919,7 +1078,6 @@
       refreshSelectedCardStates();
     });
     loadAvailableSlots(today, "preferredTime");
-
     const DEFAULT_SERVICES_FALLBACK = [
       {
         serviceId: "SRV-001",
@@ -992,14 +1150,12 @@
       "SRV-005", "SRV-006", "SRV-007", "SRV-008"
     ];
 
+    // Default single-branch setup includes all services; additional branches can be added in Settings
     const DEFAULT_BRANCH_SERVICES = {
       "BR-MAIN": [...ALL_SERVICE_IDS]
     };
 
     let clinicBranchesList = JSON.parse(localStorage.getItem("dc_clinic_branches") || "null") || [...DEFAULT_BRANCHES_FALLBACK];
-    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
-    let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
-
     if (
       Array.isArray(clinicBranchesList) &&
       clinicBranchesList.length === 2 &&
@@ -1014,6 +1170,8 @@
       localStorage.setItem("dc_branch_services_map", JSON.stringify(branchServiceMap));
       localStorage.setItem("dc_selected_branch_id", selectedBranchId);
     }
+    let branchServiceMap = JSON.parse(localStorage.getItem("dc_branch_services_map") || "null") || { ...DEFAULT_BRANCH_SERVICES };
+    let selectedBranchId = localStorage.getItem("dc_selected_branch_id") || (clinicBranchesList[0] ? clinicBranchesList[0].branchId : "BR-MAIN");
 
     function ensureBranchServiceDefaults() {
       if (!Array.isArray(clinicBranchesList) || clinicBranchesList.length === 0) {
@@ -1436,6 +1594,7 @@
         return true;
       }
       isSyncingBranches = true;
+      const snapshotBranches = JSON.parse(JSON.stringify(clinicBranchesList));
       const snapshotMap = JSON.parse(JSON.stringify(branchServiceMap));
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
@@ -1479,6 +1638,7 @@
       scheduleBranchBackendSync(300);
     }
 
+
     let clinicServicesList = JSON.parse(localStorage.getItem("dc_clinic_services") || "null") || [...DEFAULT_SERVICES_FALLBACK];
     let selectedServiceValue = "";
     let currentServicesPage = 0;
@@ -1486,6 +1646,7 @@
 
     async function loadAvailableSlots(dateStr, selectId) {
       const selectEl = document.getElementById(selectId);
+
       selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
 
       let available = [...DEFAULT_SLOTS];
@@ -1528,6 +1689,8 @@
       });
     }
 
+
+
     function formatServiceOptionValue(srv) {
       return `${srv.name} (${srv.price} · ${srv.duration})`;
     }
@@ -1546,6 +1709,7 @@
       const services = filteredByBranch.length ? filteredByBranch : baseCatalog;
       renderBranchSelectorUI();
 
+      // 1. Populate Booking Form Dropdown
       const previousSelected = selectEl.value || selectedServiceValue;
       selectEl.innerHTML = `<option value="" disabled ${!previousSelected ? "selected" : ""}>Choose a service...</option>`;
       services.forEach(srv => {
@@ -1559,6 +1723,7 @@
         selectEl.appendChild(opt);
       });
 
+      // 2. Chunk into pages of 4 cards (2x2 grid per swipeable page)
       const pageSize = 4;
       const pages = [];
       for (let i = 0; i < services.length; i += pageSize) {
@@ -1593,6 +1758,7 @@
         </div>
       `).join("");
 
+      // 3. Pagination Dots & Buttons
       const totalPages = pages.length;
       if (currentServicesPage >= totalPages) currentServicesPage = Math.max(0, totalPages - 1);
 
@@ -1613,7 +1779,7 @@
     function goToServicesPage(pageIdx) {
       const track = document.getElementById("servicesCarouselTrack");
       if (!track) return;
-      const slideWidth = track.clientWidth + 16;
+      const slideWidth = track.clientWidth + 16; // includes gap-4 (16px)
       track.scrollTo({ left: pageIdx * slideWidth, behavior: "smooth" });
       currentServicesPage = pageIdx;
       updateServicesPagerState();
@@ -1682,6 +1848,7 @@
       }
     }
 
+    // ==================== ADMIN MANAGE SERVICES MODAL ====================
     function openManageServicesModal() {
       resetServiceEditorForm();
       renderAdminServicesList();
@@ -1870,6 +2037,7 @@
       document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // ==================== BOOKING SUBMISSION ====================
     document.getElementById("bookingForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
@@ -1913,6 +2081,7 @@
           }
           bookingResult = resJson.booking;
         } else {
+          // Offline fallback + local queue
           const offlineId = "DC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
           bookingResult = { ...payload, bookingId: offlineId, status: "Pending (Offline)" };
           const queue = JSON.parse(localStorage.getItem("mca_offline_queue") || "[]");
@@ -1920,6 +2089,7 @@
           localStorage.setItem("mca_offline_queue", JSON.stringify(queue));
         }
 
+        // Save locally for instant Customer Dashboard access
         saveLocalBooking(bookingResult);
         localStorage.setItem("mca_last_lookup", payload.email || payload.mobileNumber);
 
@@ -1976,6 +2146,7 @@
       localStorage.setItem("mca_my_bookings", JSON.stringify(filtered));
     }
 
+    // ==================== CUSTOMER DASHBOARD (UPCOMING, RESCHEDULE, CANCEL, QR) ====================
     function handleCustomerLookup(e) {
       e.preventDefault();
       const query = document.getElementById("lookupInput").value.trim();
@@ -2147,6 +2318,7 @@
       }
     }
 
+    // ==================== STAFF / ADMIN DASHBOARD & QR SCANNER ====================
     function unlockAdmin(e) {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
@@ -2159,12 +2331,6 @@
       if (!isApiConfigured()) {
         if (!isSilentAuto) alert("Please configure GOOGLE_SCRIPT_URL in index.html first.");
         return;
-      }
-
-      const unlockBtn = document.getElementById("unlockAdminSubmitBtn");
-      if (isInitialUnlock && unlockBtn) {
-        unlockBtn.disabled = true;
-        unlockBtn.textContent = "Verifying PIN...";
       }
 
       try {
@@ -2184,13 +2350,7 @@
         }
         hasSettingsPasswordFlag = Boolean(data.hasSettingsPassword);
         updateLastSyncedIndicator(new Date().toISOString());
-
         if (isInitialUnlock) {
-          localStorage.setItem("dc_admin_device", "true");
-          const navAdmin = document.getElementById("navAdminBtn");
-          navAdmin.classList.remove("hidden");
-          navAdmin.classList.add("bg-brand-50", "text-brand-700");
-
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
         }
@@ -2198,11 +2358,6 @@
       } catch (err) {
         if (!isSilentAuto) {
           alert("Unable to load admin records. Please check your internet connection.");
-        }
-      } finally {
-        if (isInitialUnlock && unlockBtn) {
-          unlockBtn.disabled = false;
-          unlockBtn.textContent = "Unlock Admin Dashboard";
         }
       }
     }
@@ -2275,6 +2430,7 @@
       if (bId) {
         return bId === targetBranchId;
       }
+      // Legacy bookings without branchId fall back to Primary/Main branch
       const isPrimaryTarget = clinicBranchesList[0] && clinicBranchesList[0].branchId === targetBranchId;
       if (targetName && bName) {
         return bName === targetName;
@@ -2301,6 +2457,7 @@
         return matchesBranch && matchesSearch && matchesDate && matchesStatus;
       });
 
+      // Auto-arrange: 1. Completed -> 2. Pending -> 3. Confirmed -> 4. Cancelled
       const sorted = filtered.slice().reverse().sort((a, b) => {
         const rankA = STATUS_SORT_ORDER[a.status] || 99;
         const rankB = STATUS_SORT_ORDER[b.status] || 99;
@@ -2424,6 +2581,7 @@
       }
     }
 
+    // ==================== QR CODE SCANNER (STAFF CHECK-IN) ====================
     function toggleQrScanner() {
       const container = document.getElementById("qrScannerContainer");
       if (!container.classList.contains("hidden")) {
@@ -2477,6 +2635,7 @@
       }
     }
 
+    // ==================== MANUAL SYNC & LAST SYNCED INDICATOR ====================
     let lastSyncedAtIso = localStorage.getItem("dc_admin_last_synced_iso") || "";
 
     function formatLastSyncedLabel(isoStr) {
@@ -2537,6 +2696,7 @@
       }
     }
 
+    // ==================== ADMIN SECURITY SETTINGS ====================
     function openSettingsModal() {
       renderSettingsBranchesEditor();
       const modal = document.getElementById("settingsModal");
@@ -2698,6 +2858,7 @@
       }
     }
 
+    // ==================== REGULAR DATE & TIME FORMATTERS ====================
     function normalizeIsoDate(raw) {
       const s = String(raw || "").replace(/^'/, "").trim();
       if (!s) return "";
