@@ -938,20 +938,24 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
 
-    // Reveal Admin tab only if ?mode=admin / #admin is in URL, or previously enabled on this clinic device
+    
+    // Keep Admin tab hidden on load/install; only reveal after Admin PIN is verified
     function checkAdminTabVisibility() {
       const params = new URLSearchParams(window.location.search);
       const isAdminUrl = params.get("mode") === "admin" || window.location.hash === "#admin";
-      if (isAdminUrl) {
-        localStorage.setItem("dc_admin_device", "true");
+      const navAdminBtn = document.getElementById("navAdminBtn");
+
+      if (adminPinSession) {
+        navAdminBtn.classList.remove("hidden");
+      } else {
+        navAdminBtn.classList.add("hidden");
       }
-      if (localStorage.getItem("dc_admin_device") === "true") {
-        document.getElementById("navAdminBtn").classList.remove("hidden");
-      }
+
       if (isAdminUrl) {
         switchView("admin");
       }
     }
+    
 
     // Hidden 5-tap gesture on the clinic logo/header to open Zitro Digital Control Hub
     function handleBrandTap(e) {
@@ -1057,7 +1061,12 @@
         }
       } else if (view === "admin") {
         document.getElementById("viewAdmin").classList.remove("hidden");
-        document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+        if (adminPinSession) {
+          document.getElementById("navAdminBtn").classList.remove("hidden");
+          document.getElementById("navAdminBtn").classList.add("bg-brand-50", "text-brand-700");
+        } else {
+          document.getElementById("navAdminBtn").classList.add("hidden");
+        }
         updateLastSyncedIndicator();
       }
     }
