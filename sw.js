@@ -1,5 +1,4 @@
-const CACHE_NAME = "dental-clinic-pwa-v16";
-
+const CACHE_NAME = "dental-clinic-pwa-v15";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -12,55 +11,41 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
-      .catch(() => {
-        // Keep installation from failing completely if an optional CDN asset is unavailable.
-      })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).catch(() => {})
   );
-
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
-
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
 
-  // Do not cache Google Apps Script API calls or non-GET requests.
+  // Do not cache Google Apps Script API calls
   if (url.includes("script.google.com") || event.request.method !== "GET") {
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const networkRequest = fetch(event.request)
+    caches.match(event.request).then((cached) => {
+      const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(() => cached);
 
-      return cachedResponse || networkRequest;
+      return cached || fetchPromise;
     })
   );
 });
