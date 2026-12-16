@@ -1,4 +1,4 @@
-const CACHE_NAME = "dental-clinic-pwa-v15";
+const CACHE_NAME = "dental-clinic-pwa-v25";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -28,11 +28,28 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
 
-  // Do not cache Google Apps Script API calls
+  // Do not cache Google Apps Script API calls or non-GET requests
   if (url.includes("script.google.com") || event.request.method !== "GET") {
     return;
   }
 
+  // Network-first for HTML page navigations so updates appear immediately when online
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for static assets/libraries
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)
