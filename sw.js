@@ -1,4 +1,4 @@
-const CACHE_NAME = "dental-clinic-pwa-v27;
+const CACHE_NAME = "dental-clinic-pwa-v28;
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
