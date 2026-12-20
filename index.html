@@ -248,7 +248,7 @@
       </div>
     </section>
 
-    <!-- Services Section (4 Cards per Page · Swipe Right/Left for More) -->
+    <!-- Services Section -->
     <section id="services" class="pb-12 px-4 sm:px-6">
       <div class="max-w-5xl mx-auto">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-2">
@@ -275,7 +275,7 @@
           <select id="branchSelect" onchange="handleBranchSelectionChange(this.value)" class="hidden"></select>
         </div>
 
-        <!-- Horizontal Swipeable Track (each slide holds up to 4 cards in 2x2 grid) -->
+        <!-- Horizontal Swipeable Track -->
         <div id="servicesCarouselTrack" onscroll="handleServicesCarouselScroll()" class="services-carousel-track gap-4"></div>
 
         <!-- Carousel Pagination Controls -->
@@ -313,7 +313,6 @@
           </div>
 
           <form id="bookingForm" class="space-y-5">
-            <!-- Branch Selection (Shown only when clinic has 2+ branches) -->
             <div id="bookingBranchFieldGroup" class="hidden">
               <label for="bookingBranch" class="block text-sm font-medium text-slate-700 mb-1.5">Clinic Branch <span class="text-rose-500">*</span></label>
               <select id="bookingBranch" name="branch" onchange="handleBranchSelectionChange(this.value)"
@@ -321,7 +320,6 @@
               </select>
             </div>
 
-            <!-- Service Selection -->
             <div>
               <label for="service" class="block text-sm font-medium text-slate-700 mb-1.5">Dental Service <span class="text-rose-500">*</span></label>
               <select id="service" name="service" required
@@ -334,7 +332,6 @@
               </select>
             </div>
 
-            <!-- Preferred Date & Dynamic Slot Availability -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="preferredDate" class="block text-sm font-medium text-slate-700 mb-1.5">Preferred Date <span class="text-rose-500">*</span></label>
@@ -351,14 +348,12 @@
               </div>
             </div>
 
-            <!-- Full Name -->
             <div>
               <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
               <input type="text" id="fullName" name="fullName" placeholder="e.g., Juan Dela Cruz" required
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition" />
             </div>
 
-            <!-- Mobile Number & Email -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="mobileNumber" class="block text-sm font-medium text-slate-700 mb-1.5">Mobile Number <span class="text-rose-500">*</span></label>
@@ -373,14 +368,12 @@
               </div>
             </div>
 
-            <!-- Message / Notes -->
             <div>
               <label for="message" class="block text-sm font-medium text-slate-700 mb-1.5">Message / Concerns <span class="text-slate-400 font-normal">(Optional)</span></label>
               <textarea id="message" name="message" rows="3" placeholder="Any tooth sensitivity, questions, or special requests..."
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none transition"></textarea>
             </div>
 
-            <!-- Submit Button -->
             <div class="pt-2">
               <button type="submit" id="submitBtn"
                 class="w-full bg-brand-600 hover:bg-brand-700 text-white font-display font-semibold py-3.5 px-6 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 text-base disabled:opacity-60 disabled:cursor-not-allowed">
@@ -443,7 +436,6 @@
 
       <!-- Unlocked Admin Dashboard -->
       <div id="adminDashboard" class="hidden space-y-6">
-        <!-- Top Controls -->
         <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -478,24 +470,39 @@
             </div>
           </div>
 
-          <!-- QR Scanner Box -->
+          <!-- QR Scanner Box with Arrival vs Checkout Toggle -->
           <div id="qrScannerContainer" class="hidden mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200">
-            <div class="flex items-center justify-between mb-2">
-              <p class="text-sm font-semibold text-slate-800">Point the Camera at the Patient's QR Code</p>
-              <button type="button" onclick="stopQrScanner()" class="text-xs text-rose-600 font-medium">Close Scanner</button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">QR Scanner & Visit Workflow</p>
+                <p id="qrModeHint" class="text-xs text-slate-500">Arrival mode marks the patient as <strong>Checked-In</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+                  <button type="button" id="qrModeArriveBtn" onclick="setQrScanMode('arrive')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition">
+                    Check-In (Arrival)
+                  </button>
+                  <button type="button" id="qrModeCompleteBtn" onclick="setQrScanMode('complete')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    Complete Visit
+                  </button>
+                </div>
+                <button type="button" onclick="stopQrScanner()" class="text-xs text-rose-600 font-medium px-2">Close</button>
+              </div>
             </div>
             <div id="qrReader" class="max-w-sm mx-auto rounded-xl overflow-hidden"></div>
             <div class="mt-3 flex gap-2 max-w-sm mx-auto">
               <input type="text" id="manualQrInput" placeholder="Or enter Booking ID (e.g. DC-2026-1234)"
                 class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
-              <button type="button" onclick="processCheckIn(document.getElementById('manualQrInput').value)"
-                class="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-xl">
+              <button type="button" id="manualQrSubmitBtn" onclick="processCheckIn(document.getElementById('manualQrInput').value)"
+                class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium px-4 py-2 rounded-xl transition">
                 Check-In
               </button>
             </div>
           </div>
 
-          <!-- Branch Monitoring Selector (Shown when 2+ branches exist) -->
+          <!-- Branch Monitoring Selector -->
           <div id="adminBranchMonitorBar" class="hidden mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Monitor Clinic Branch</span>
@@ -515,6 +522,7 @@
               <option value="ALL">All Statuses</option>
               <option value="Pending">Pending</option>
               <option value="Confirmed">Confirmed</option>
+              <option value="Checked-In">Checked-In</option>
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled</option>
             </select>
@@ -560,7 +568,6 @@
         Thank you, <span id="confName" class="font-semibold text-slate-800"></span>! Please present this QR code upon arriving at the clinic.
       </p>
 
-      <!-- QR Code Container -->
       <div class="mt-4 flex flex-col items-center justify-center bg-white p-3 rounded-2xl border border-slate-200 w-fit mx-auto">
         <div id="modalQrCode"></div>
         <span id="confBookingId" class="mt-2 text-xs font-mono font-bold text-brand-700"></span>
@@ -649,7 +656,6 @@
         <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
-      <!-- Step 1: Unlock Settings (if password is already set) -->
       <form id="settingsUnlockForm" onsubmit="verifySettingsAccess(event)" class="hidden mt-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
           This section is password-protected. Enter your <strong>Settings Password</strong> to continue.
@@ -665,13 +671,11 @@
         </div>
       </form>
 
-      <!-- Step 2: Set/Update Settings Password (2x visible) & Change Admin PIN (2x visible) -->
       <form id="settingsEditorForm" onsubmit="saveSecuritySettings(event)" class="hidden mt-5 space-y-5">
         <div id="firstTimeSetupBanner" class="hidden p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-xs text-brand-900">
           <strong>First-Time Setup:</strong> Create a Settings Password below (entered twice and visible so you can verify accuracy) to protect PIN changes.
         </div>
 
-        <!-- Settings Password Section -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-700" id="settingsPassSectionTitle">Set Settings Password</p>
           <div>
@@ -686,7 +690,6 @@
           </div>
         </div>
 
-        <!-- Admin PIN Section -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Admin PIN Code</p>
           <div>
@@ -701,7 +704,6 @@
           </div>
         </div>
 
-        <!-- Service Lineup Checklist per Branch (Admin Control) -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -710,8 +712,6 @@
             </div>
             <span id="branchCountBadge" class="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full shrink-0">0 branches</span>
           </div>
-
-          <!-- Per-Branch Service Checkboxes Only -->
           <div id="settingsBranchesList" class="space-y-2.5"></div>
         </div>
 
@@ -736,7 +736,6 @@
       </div>
 
       <div class="overflow-y-auto pr-1 space-y-5 mt-4 flex-1">
-        <!-- Add / Edit Service Form -->
         <form id="serviceEditorForm" onsubmit="submitServiceForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
             <p id="serviceFormTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add New Dental Service</p>
@@ -778,7 +777,6 @@
           </div>
         </form>
 
-        <!-- Current Services List -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Active Clinic Services</p>
@@ -802,7 +800,6 @@
       </div>
 
       <div class="space-y-3">
-        <!-- Option 1: Admin Dashboard & Settings -->
         <button type="button" onclick="closeControlHubModal(); switchView('admin');"
           class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg shrink-0">
@@ -814,7 +811,6 @@
           </div>
         </button>
 
-        <!-- Option 2: Zitro Digital Branch Configuration -->
         <button type="button" onclick="closeControlHubModal(); openMultiBranchModal();"
           class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg shrink-0">
@@ -846,7 +842,6 @@
         <button type="button" onclick="closeMultiBranchModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
 
-      <!-- Step 1: Separate Password Gate -->
       <form id="multiBranchUnlockForm" onsubmit="verifyMultiBranchAccess(event)" class="mt-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
           <strong>Authorized Access Only:</strong> Enter the <strong>Zitro Digital Access Password</strong> to manage system settings.
@@ -862,9 +857,7 @@
         </div>
       </form>
 
-      <!-- Step 2: Unlocked Branch CRUD (Add, Edit, Delete Name & Address) -->
       <div id="multiBranchEditorPanel" class="hidden mt-5 space-y-4">
-        <!-- Add / Edit Branch Form -->
         <form onsubmit="submitBranchForm(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between">
             <p id="branchFormModeTitle" class="text-xs font-bold uppercase tracking-wider text-brand-700">+ Add Clinic Branch</p>
@@ -895,7 +888,6 @@
           </div>
         </form>
 
-        <!-- Existing Branches List -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Configured Clinic Branches</p>
@@ -920,7 +912,6 @@
   </footer>
 
   <script>
-    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT V2 WEB APP URL
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFfjkoaQeRqX4scEE_UwE_CXj870fl4ymK_XkCsF5AbMpZWWsVVZ-K0CAfR5I2kRWZ/exec";
 
     const DEFAULT_SLOTS = [
@@ -936,10 +927,12 @@
     let adminAllBookings = [];
     let adminSelectedBranchId = "";
     let html5QrInstance = null;
+    let qrScanMode = "arrive"; // "arrive" -> Checked-In | "complete" -> Completed
+    let lastScannedId = "";
+    let lastScannedAt = 0;
     let brandTapCount = 0;
     let brandTapTimer = null;
 
-    // Keep Admin tab hidden on patient devices; stay visible permanently once unlocked via PIN on this device
     function checkAdminTabVisibility() {
       const params = new URLSearchParams(window.location.search);
       const isAdminUrl = params.get("mode") === "admin" || window.location.hash === "#admin";
@@ -956,7 +949,6 @@
       }
     }
 
-    // Hidden 5-tap gesture on the clinic logo/header opens the 2-option Zitro Digital Control Hub
     function handleBrandTap(e) {
       e.preventDefault();
       switchView("home");
@@ -969,7 +961,6 @@
       }
     }
 
-    // ==================== PWA & OFFLINE SUPPORT ====================
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1029,7 +1020,6 @@
       return GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT");
     }
 
-    // ==================== NAVIGATION ====================
     function switchView(view) {
       document.getElementById("viewHome").classList.add("hidden");
       document.getElementById("viewCustomer").classList.add("hidden");
@@ -1067,7 +1057,6 @@
       }
     }
 
-    // ==================== SLOT AVAILABILITY & FULLY BOOKED PREVENTION ====================
     const dateInput = document.getElementById("preferredDate");
     const today = new Date().toISOString().split("T")[0];
     dateInput.setAttribute("min", today);
@@ -1085,70 +1074,18 @@
     loadAvailableSlots(today, "preferredTime");
 
     const DEFAULT_SERVICES_FALLBACK = [
-      {
-        serviceId: "SRV-001",
-        name: "Teeth Cleaning",
-        price: "₱800",
-        duration: "30 mins",
-        description: "Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains."
-      },
-      {
-        serviceId: "SRV-002",
-        name: "Tooth Extraction",
-        price: "₱1,200",
-        duration: "45 mins",
-        description: "Safe, painless removal of damaged or problematic teeth with local anesthesia and aftercare guide."
-      },
-      {
-        serviceId: "SRV-003",
-        name: "Braces Consultation",
-        price: "₱500",
-        duration: "30 mins",
-        description: "Full bite assessment, orthodontic treatment roadmap, and flexible installment plan options."
-      },
-      {
-        serviceId: "SRV-004",
-        name: "Root Canal",
-        price: "₱4,500",
-        duration: "60 mins",
-        description: "Restorative endodontic care to relieve tooth pain and preserve your natural tooth structure."
-      },
-      {
-        serviceId: "SRV-005",
-        name: "Tooth Filling (Pasta)",
-        price: "₱1,000",
-        duration: "30 mins",
-        description: "Tooth-colored composite restoration to repair cavities and restore natural tooth strength."
-      },
-      {
-        serviceId: "SRV-006",
-        name: "Teeth Whitening",
-        price: "₱3,500",
-        duration: "60 mins",
-        description: "Safe, clinically supervised whitening treatment for a noticeably brighter smile in one visit."
-      },
-      {
-        serviceId: "SRV-007",
-        name: "Dental Crown / Jacket",
-        price: "₱5,000",
-        duration: "60 mins",
-        description: "Custom-fitted protective porcelain or zirconia cap to strengthen cracked or worn teeth."
-      },
-      {
-        serviceId: "SRV-008",
-        name: "Wisdom Tooth Removal",
-        price: "₱4,000",
-        duration: "60 mins",
-        description: "Specialized surgical or simple extraction for impacted or painful third molars."
-      }
+      { serviceId: "SRV-001", name: "Teeth Cleaning", price: "₱800", duration: "30 mins", description: "Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains." },
+      { serviceId: "SRV-002", name: "Tooth Extraction", price: "₱1,200", duration: "45 mins", description: "Safe, painless removal of damaged or problematic teeth with local anesthesia and aftercare guide." },
+      { serviceId: "SRV-003", name: "Braces Consultation", price: "₱500", duration: "30 mins", description: "Full bite assessment, orthodontic treatment roadmap, and flexible installment plan options." },
+      { serviceId: "SRV-004", name: "Root Canal", price: "₱4,500", duration: "60 mins", description: "Restorative endodontic care to relieve tooth pain and preserve your natural tooth structure." },
+      { serviceId: "SRV-005", name: "Tooth Filling (Pasta)", price: "₱1,000", duration: "30 mins", description: "Tooth-colored composite restoration to repair cavities and restore natural tooth strength." },
+      { serviceId: "SRV-006", name: "Teeth Whitening", price: "₱3,500", duration: "60 mins", description: "Safe, clinically supervised whitening treatment for a noticeably brighter smile in one visit." },
+      { serviceId: "SRV-007", name: "Dental Crown / Jacket", price: "₱5,000", duration: "60 mins", description: "Custom-fitted protective porcelain or zirconia cap to strengthen cracked or worn teeth." },
+      { serviceId: "SRV-008", name: "Wisdom Tooth Removal", price: "₱4,000", duration: "60 mins", description: "Specialized surgical or simple extraction for impacted or painful third molars." }
     ];
 
     const DEFAULT_BRANCHES_FALLBACK = [
-      {
-        branchId: "BR-MAIN",
-        name: "Main Clinic",
-        address: "2F Wellness Plaza, Ortigas Ave."
-      }
+      { branchId: "BR-MAIN", name: "Main Clinic", address: "2F Wellness Plaza, Ortigas Ave." }
     ];
 
     const ALL_SERVICE_IDS = [
@@ -1156,7 +1093,6 @@
       "SRV-005", "SRV-006", "SRV-007", "SRV-008"
     ];
 
-    // Default single-branch setup includes all services; additional branches can be added in Settings
     const DEFAULT_BRANCH_SERVICES = {
       "BR-MAIN": [...ALL_SERVICE_IDS]
     };
@@ -1217,21 +1153,11 @@
       const step1Label = document.getElementById("step1EyebrowLabel");
 
       if (step1Label) {
-        step1Label.textContent = hasMultipleBranches
-          ? "Step 1 · Select Branch & Treatment"
-          : "Step 1 · Select Treatment";
+        step1Label.textContent = hasMultipleBranches ? "Step 1 · Select Branch & Treatment" : "Step 1 · Select Treatment";
       }
-
-      if (selectorCard) {
-        selectorCard.classList.toggle("hidden", !hasMultipleBranches);
-      }
-
-      if (bookingBranchGroup) {
-        bookingBranchGroup.classList.toggle("hidden", !hasMultipleBranches);
-      }
-      if (bookingBranchSelect) {
-        bookingBranchSelect.required = hasMultipleBranches;
-      }
+      if (selectorCard) selectorCard.classList.toggle("hidden", !hasMultipleBranches);
+      if (bookingBranchGroup) bookingBranchGroup.classList.toggle("hidden", !hasMultipleBranches);
+      if (bookingBranchSelect) bookingBranchSelect.required = hasMultipleBranches;
 
       if (pillsEl) {
         pillsEl.innerHTML = clinicBranchesList.map(br => {
@@ -1239,9 +1165,7 @@
           return `
             <button type="button" onclick="handleBranchSelectionChange('${escapeHtml(br.branchId)}')"
               class="text-left px-3.5 py-2.5 rounded-xl border text-xs transition ${
-                active
-                  ? "bg-brand-600 text-white border-brand-600 shadow-xs"
-                  : "bg-slate-50 hover:bg-brand-50/60 text-slate-700 border-slate-200"
+                active ? "bg-brand-600 text-white border-brand-600 shadow-xs" : "bg-slate-50 hover:bg-brand-50/60 text-slate-700 border-slate-200"
               }">
               <div class="font-display font-semibold">${escapeHtml(br.name)}</div>
               ${br.address ? `<div class="text-[11px] mt-0.5 ${active ? "text-brand-100" : "text-slate-500"}">${escapeHtml(br.address)}</div>` : ""}
@@ -1292,9 +1216,7 @@
       ensureBranchServiceDefaults();
       const listEl = document.getElementById("settingsBranchesList");
       const badgeEl = document.getElementById("branchCountBadge");
-      if (badgeEl) {
-        badgeEl.textContent = `${clinicBranchesList.length} ${clinicBranchesList.length === 1 ? "branch" : "branches"}`;
-      }
+      if (badgeEl) badgeEl.textContent = `${clinicBranchesList.length} ${clinicBranchesList.length === 1 ? "branch" : "branches"}`;
       if (!listEl) return;
 
       listEl.innerHTML = clinicBranchesList.map(br => {
@@ -1305,7 +1227,6 @@
               <p class="text-xs font-bold text-slate-900">${escapeHtml(br.name)}</p>
               ${br.address ? `<p class="text-[11px] text-slate-500">${escapeHtml(br.address)}</p>` : ""}
             </div>
-
             <div class="pt-2 border-t border-slate-100">
               <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Offered Services Checklist:</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -1404,10 +1325,7 @@
         const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "verifyMultiBranch",
-            multiBranchPassword: pass
-          })
+          body: JSON.stringify({ action: "verifyMultiBranch", multiBranchPassword: pass })
         });
         const data = await res.json();
         if (data.status === "success") {
@@ -1457,9 +1375,7 @@
       ensureBranchServiceDefaults();
       const listEl = document.getElementById("multiBranchCrudList");
       const countEl = document.getElementById("mbListCountLabel");
-      if (countEl) {
-        countEl.textContent = `${clinicBranchesList.length} of ${allowedMaxBranches} allowed`;
-      }
+      if (countEl) countEl.textContent = `${clinicBranchesList.length} of ${allowedMaxBranches} allowed`;
       if (!listEl) return;
 
       listEl.innerHTML = clinicBranchesList.map((br, idx) => `
@@ -1499,10 +1415,7 @@
 
       if (editId) {
         const target = updatedBranches.find(b => b.branchId === editId);
-        if (target) {
-          target.name = name;
-          target.address = address;
-        }
+        if (target) { target.name = name; target.address = address; }
       } else {
         if (updatedBranches.length >= allowedMaxBranches) {
           alert(`Branch limit reached (${allowedMaxBranches} max). Contact Zitro Digital to update your branch limit.`);
@@ -1575,9 +1488,7 @@
         if (data.status === "success") {
           clinicBranchesList = data.branches || updatedBranches;
           branchServiceMap = data.branchServices || updatedMap;
-          if (selectedBranchId === branchId) {
-            selectedBranchId = clinicBranchesList[0].branchId;
-          }
+          if (selectedBranchId === branchId) selectedBranchId = clinicBranchesList[0].branchId;
           persistBranchesLocally();
           renderMultiBranchCrudList();
           renderSettingsBranchesEditor();
@@ -1595,47 +1506,31 @@
 
     async function syncBranchesToBackend() {
       if (!isApiConfigured() || !navigator.onLine || (!adminPinSession && !multiBranchPassSession)) return true;
-      if (isSyncingBranches) {
-        queuedBranchSync = true;
-        return true;
-      }
+      if (isSyncingBranches) { queuedBranchSync = true; return true; }
       isSyncingBranches = true;
       const snapshotMap = JSON.parse(JSON.stringify(branchServiceMap));
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveBranchServices",
-            pin: adminPinSession,
-            branchServices: snapshotMap
-          })
+          body: JSON.stringify({ action: "saveBranchServices", pin: adminPinSession, branchServices: snapshotMap })
         });
         const data = await res.json();
         return data.status === "success";
       } catch (err) {
-        console.warn("Branch service checklist sync fallback:", err);
         return false;
       } finally {
         isSyncingBranches = false;
-        if (queuedBranchSync) {
-          queuedBranchSync = false;
-          syncBranchesToBackend();
-        }
+        if (queuedBranchSync) { queuedBranchSync = false; syncBranchesToBackend(); }
       }
     }
 
     function toggleBranchService(branchId, serviceId, isEnabled) {
       ensureBranchServiceDefaults();
       const current = new Set(branchServiceMap[branchId] || []);
-      if (isEnabled) {
-        current.add(serviceId);
-      } else {
-        current.delete(serviceId);
-      }
+      if (isEnabled) current.add(serviceId); else current.delete(serviceId);
       branchServiceMap[branchId] = Array.from(current);
       persistBranchesLocally();
-
       if (branchId === selectedBranchId) {
         renderBranchSelectorUI();
         renderClinicServicesUI();
@@ -1651,43 +1546,33 @@
     async function loadAvailableSlots(dateStr, selectId) {
       const selectEl = document.getElementById(selectId);
       selectEl.innerHTML = `<option value="" disabled selected>Loading available slots...</option>`;
-
       let available = [...DEFAULT_SLOTS];
 
       if (isApiConfigured() && navigator.onLine) {
         try {
           const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}&branchId=${encodeURIComponent(selectedBranchId || "")}`);
           const data = await res.json();
-          if (data.status === "success" && Array.isArray(data.availableSlots)) {
-            available = data.availableSlots;
-          }
-        } catch (err) {
-          console.warn("Slot fetch fallback:", err);
-        }
+          if (data.status === "success" && Array.isArray(data.availableSlots)) available = data.availableSlots;
+        } catch (err) {}
       }
 
       selectEl.innerHTML = "";
       if (available.length === 0) {
         const opt = document.createElement("option");
-        opt.value = "";
-        opt.disabled = true;
-        opt.selected = true;
+        opt.value = ""; opt.disabled = true; opt.selected = true;
         opt.textContent = "Fully booked on this date — pick another date";
         selectEl.appendChild(opt);
         return;
       }
 
       const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.disabled = true;
-      placeholder.selected = true;
+      placeholder.value = ""; placeholder.disabled = true; placeholder.selected = true;
       placeholder.textContent = "Select available time...";
       selectEl.appendChild(placeholder);
 
       available.forEach(slot => {
         const opt = document.createElement("option");
-        opt.value = slot;
-        opt.textContent = slot;
+        opt.value = slot; opt.textContent = slot;
         selectEl.appendChild(opt);
       });
     }
@@ -1702,7 +1587,6 @@
       const paginationBar = document.getElementById("servicesPaginationBar");
       const dotsEl = document.getElementById("servicesPageDots");
       const pageLabel = document.getElementById("servicesPageLabel");
-
       if (!track || !selectEl) return;
 
       const baseCatalog = clinicServicesList.length ? clinicServicesList : DEFAULT_SERVICES_FALLBACK;
@@ -1710,7 +1594,6 @@
       const services = filteredByBranch.length ? filteredByBranch : baseCatalog;
       renderBranchSelectorUI();
 
-      // 1. Populate Booking Form Dropdown
       const previousSelected = selectEl.value || selectedServiceValue;
       selectEl.innerHTML = `<option value="" disabled ${!previousSelected ? "selected" : ""}>Choose a service...</option>`;
       services.forEach(srv => {
@@ -1718,18 +1601,13 @@
         const opt = document.createElement("option");
         opt.value = val;
         opt.textContent = `${srv.name} — ${srv.price} (${srv.duration})`;
-        if (val === previousSelected) {
-          opt.selected = true;
-        }
+        if (val === previousSelected) opt.selected = true;
         selectEl.appendChild(opt);
       });
 
-      // 2. Chunk into pages of 4 cards (2x2 grid per swipeable page)
       const pageSize = 4;
       const pages = [];
-      for (let i = 0; i < services.length; i += pageSize) {
-        pages.push(services.slice(i, i + pageSize));
-      }
+      for (let i = 0; i < services.length; i += pageSize) pages.push(services.slice(i, i + pageSize));
 
       track.innerHTML = pages.map((group) => `
         <div class="services-carousel-page grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1745,9 +1623,7 @@
                     <h3 class="font-display font-semibold text-slate-900 text-lg group-hover:text-brand-700 transition">${escapeHtml(srv.name)}</h3>
                     <span class="font-display font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-lg text-sm shrink-0">${escapeHtml(srv.price)}</span>
                   </div>
-                  <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                    ${escapeHtml(srv.description || "Professional dental care tailored to your comfort.")}
-                  </p>
+                  <p class="text-sm text-slate-500 mt-2 leading-relaxed">${escapeHtml(srv.description || "Professional dental care tailored to your comfort.")}</p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                   <span class="font-medium">⏱ ${escapeHtml(srv.duration)}</span>
@@ -1759,7 +1635,6 @@
         </div>
       `).join("");
 
-      // 3. Pagination Dots & Buttons
       const totalPages = pages.length;
       if (currentServicesPage >= totalPages) currentServicesPage = Math.max(0, totalPages - 1);
 
@@ -1788,8 +1663,7 @@
 
     function scrollServicesPage(delta) {
       const totalPages = Math.ceil((clinicServicesList.length || 1) / 4);
-      const next = Math.min(Math.max(0, currentServicesPage + delta), totalPages - 1);
-      goToServicesPage(next);
+      goToServicesPage(Math.min(Math.max(0, currentServicesPage + delta), totalPages - 1));
     }
 
     function handleServicesCarouselScroll() {
@@ -1812,9 +1686,7 @@
           dot.className = `h-2 rounded-full transition-all ${idx === currentServicesPage ? "w-6 bg-brand-600" : "w-2 bg-slate-300 hover:bg-slate-400"}`;
         });
       }
-      if (pageLabel) {
-        pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages}`;
-      }
+      if (pageLabel) pageLabel.textContent = `Page ${currentServicesPage + 1} of ${totalPages}`;
       const prevBtn = document.getElementById("servicesPrevBtn");
       const nextBtn = document.getElementById("servicesNextBtn");
       if (prevBtn) prevBtn.disabled = currentServicesPage === 0;
@@ -1844,24 +1716,19 @@
           }
           renderClinicServicesUI();
         }
-      } catch (err) {
-        console.warn("Services fetch fallback:", err);
-      }
+      } catch (err) {}
     }
 
-    // ==================== ADMIN MANAGE SERVICES MODAL ====================
     function openManageServicesModal() {
       resetServiceEditorForm();
       renderAdminServicesList();
       const modal = document.getElementById("manageServicesModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function closeManageServicesModal() {
       const modal = document.getElementById("manageServicesModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
     function resetServiceEditorForm() {
@@ -1893,12 +1760,10 @@
       const listEl = document.getElementById("adminServicesList");
       const countEl = document.getElementById("manageServicesCount");
       countEl.textContent = `${clinicServicesList.length} service(s)`;
-
       if (!clinicServicesList.length) {
         listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No services configured yet.</p>`;
         return;
       }
-
       listEl.innerHTML = clinicServicesList.map(srv => `
         <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
@@ -1911,13 +1776,9 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="startEditService('${escapeHtml(srv.serviceId)}')"
-              class="bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
-              ✏️ Edit
-            </button>
+              class="bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">✏️ Edit</button>
             <button type="button" onclick="deleteClinicService('${escapeHtml(srv.serviceId)}', '${escapeHtml(srv.name).replace(/'/g, "\\'")}')"
-              class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
-              🗑 Delete
-            </button>
+              class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">🗑 Delete</button>
           </div>
         </div>
       `).join("");
@@ -1927,9 +1788,7 @@
       e.preventDefault();
       const btn = document.getElementById("saveServiceSubmitBtn");
       const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
+      btn.disabled = true; btn.textContent = "Saving...";
       const payload = {
         action: "saveService",
         pin: adminPinSession,
@@ -1939,50 +1798,36 @@
         duration: document.getElementById("srvDurationInput").value.trim(),
         description: document.getElementById("srvDescInput").value.trim()
       };
-
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (data.status === "success") {
           clinicServicesList = data.services || [];
           localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
-          renderClinicServicesUI();
-          renderAdminServicesList();
-          resetServiceEditorForm();
+          renderClinicServicesUI(); renderAdminServicesList(); resetServiceEditorForm();
         } else {
           alert(data.message || "Unable to save service.");
         }
       } catch (err) {
         alert("Connection error while saving service.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
+        btn.disabled = false; btn.textContent = originalText;
       }
     }
 
     async function deleteClinicService(serviceId, serviceName) {
       if (!confirm(`Delete "${serviceName}" from your clinic services?`)) return;
-
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "deleteService",
-            pin: adminPinSession,
-            serviceId: serviceId
-          })
+          body: JSON.stringify({ action: "deleteService", pin: adminPinSession, serviceId })
         });
         const data = await res.json();
         if (data.status === "success") {
           clinicServicesList = data.services || [];
           localStorage.setItem("dc_clinic_services", JSON.stringify(clinicServicesList));
-          renderClinicServicesUI();
-          renderAdminServicesList();
+          renderClinicServicesUI(); renderAdminServicesList();
         } else {
           alert(data.message || "Unable to delete service.");
         }
@@ -2017,9 +1862,7 @@
         const cta = el.querySelector(".service-card-cta");
         if (cta) {
           cta.textContent = match ? "✓ Selected" : "Select →";
-          cta.className = match
-            ? "service-card-cta text-emerald-700 font-bold"
-            : "service-card-cta text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform";
+          cta.className = match ? "service-card-cta text-emerald-700 font-bold" : "service-card-cta text-brand-600 font-medium group-hover:translate-x-0.5 transition-transform";
         }
       });
       updateBookingSummary();
@@ -2027,26 +1870,23 @@
 
     function selectServiceByAttr(cardElement) {
       if (!cardElement) return;
-      const val = cardElement.getAttribute("data-service-val") || "";
-      selectService(val, cardElement);
+      selectService(cardElement.getAttribute("data-service-val") || "", cardElement);
     }
 
-    function selectService(serviceValue, cardElement) {
+    function selectService(serviceValue) {
       selectedServiceValue = serviceValue;
       document.getElementById("service").value = serviceValue;
       refreshSelectedCardStates();
       document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ==================== BOOKING SUBMISSION ====================
     document.getElementById("bookingForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-
       const submitBtn = document.getElementById("submitBtn");
       const btnText = document.getElementById("btnText");
       const btnSpinner = document.getElementById("btnSpinner");
-
       const activeBr = getActiveBranch();
+
       const payload = {
         action: "create",
         branchId: activeBr ? activeBr.branchId : "",
@@ -2066,15 +1906,9 @@
 
       try {
         let bookingResult = null;
-
         if (isApiConfigured() && navigator.onLine) {
-          const response = await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
+          const response = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
           const resJson = await response.json();
-
           if (resJson.status !== "success") {
             alert(resJson.message || "Unable to save your booking. Please try again.");
             loadAvailableSlots(payload.preferredDate, "preferredTime");
@@ -2091,7 +1925,6 @@
 
         saveLocalBooking(bookingResult);
         localStorage.setItem("mca_last_lookup", payload.email || payload.mobileNumber);
-
         showConfirmationWithQr(bookingResult);
 
         this.reset();
@@ -2119,23 +1952,15 @@
 
       const qrContainer = document.getElementById("modalQrCode");
       qrContainer.innerHTML = "";
-      new QRCode(qrContainer, {
-        text: booking.bookingId,
-        width: 140,
-        height: 140,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff"
-      });
+      new QRCode(qrContainer, { text: booking.bookingId, width: 140, height: 140, colorDark: "#0f172a", colorLight: "#ffffff" });
 
       const modal = document.getElementById("confirmationModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function closeModal() {
       const modal = document.getElementById("confirmationModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
     function saveLocalBooking(booking) {
@@ -2145,7 +1970,6 @@
       localStorage.setItem("mca_my_bookings", JSON.stringify(filtered));
     }
 
-    // ==================== CUSTOMER DASHBOARD ====================
     function handleCustomerLookup(e) {
       e.preventDefault();
       const query = document.getElementById("lookupInput").value.trim();
@@ -2157,19 +1981,14 @@
     async function fetchCustomerBookings(query) {
       const listEl = document.getElementById("customerBookingsList");
       listEl.innerHTML = `<p class="text-sm text-slate-500">Searching for your appointments...</p>`;
-
       let bookings = JSON.parse(localStorage.getItem("mca_my_bookings") || "[]");
 
       if (isApiConfigured() && navigator.onLine) {
         try {
           const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=lookup&query=${encodeURIComponent(query)}`);
           const data = await res.json();
-          if (data.status === "success") {
-            bookings = data.bookings;
-          }
-        } catch (err) {
-          console.warn("Lookup offline fallback:", err);
-        }
+          if (data.status === "success") bookings = data.bookings;
+        } catch (err) {}
       }
 
       if (!bookings.length) {
@@ -2180,10 +1999,13 @@
       listEl.innerHTML = bookings.map((b, idx) => {
         const isCancelled = b.status === "Cancelled";
         const isCompleted = b.status === "Completed";
+        const isCheckedIn = b.status === "Checked-In";
         const badgeColor = isCancelled
           ? "bg-rose-50 text-rose-700 border-rose-200"
           : isCompleted
           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : isCheckedIn
+          ? "bg-sky-50 text-sky-700 border-sky-200"
           : b.status === "Confirmed"
           ? "bg-brand-50 text-brand-700 border-brand-200"
           : "bg-amber-50 text-amber-700 border-amber-200";
@@ -2198,18 +2020,16 @@
               <h3 class="font-display font-bold text-slate-900 text-base">${escapeHtml(b.service)}</h3>
               <p class="text-sm text-slate-700">📅 <strong>${escapeHtml(formatRegularDate(b.preferredDate))}</strong> · ⏰ <strong>${escapeHtml(formatRegularTime(b.preferredTime))}</strong></p>
               <p class="text-xs text-slate-500">Patient: ${escapeHtml(b.fullName)} (${escapeHtml(b.mobileNumber)})</p>
+              ${b.checkedInAt ? `<p class="text-[11px] text-sky-700">Checked-In: ${escapeHtml(b.checkedInAt)}</p>` : ""}
+              ${b.completedAt ? `<p class="text-[11px] text-emerald-700">Completed: ${escapeHtml(b.completedAt)}</p>` : ""}
               ${b.message && b.message !== "None" ? `<p class="text-xs text-slate-600 bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5 mt-1"><span class="font-semibold text-slate-700">Concerns:</span> ${escapeHtml(b.message)}</p>` : ""}
 
-              ${(!isCancelled && !isCompleted) ? `
+              ${(!isCancelled && !isCompleted && !isCheckedIn) ? `
                 <div class="pt-2 flex flex-wrap gap-2">
                   <button type="button" onclick="openReschedModal('${escapeHtml(b.bookingId)}', '${escapeHtml(normalizeIsoDate(b.preferredDate))}')"
-                    class="bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
-                    Reschedule
-                  </button>
+                    class="bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">Reschedule</button>
                   <button type="button" onclick="cancelCustomerBooking('${escapeHtml(b.bookingId)}')"
-                    class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
-                    Cancel Appointment
-                  </button>
+                    class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">Cancel Appointment</button>
                 </div>
               ` : ""}
             </div>
@@ -2228,13 +2048,7 @@
       bookings.forEach((b, idx) => {
         const target = document.getElementById(`cust-qr-${idx}`);
         if (target) {
-          new QRCode(target, {
-            text: b.bookingId,
-            width: 96,
-            height: 96,
-            colorDark: "#0f172a",
-            colorLight: "#ffffff"
-          });
+          new QRCode(target, { text: b.bookingId, width: 96, height: 96, colorDark: "#0f172a", colorLight: "#ffffff" });
         }
       });
     }
@@ -2247,42 +2061,31 @@
       const cleanDate = normalizeIsoDate(currentDate);
       dInput.value = cleanDate >= today ? cleanDate : today;
       loadAvailableSlots(dInput.value, "reschedTime");
-
       const modal = document.getElementById("rescheduleModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function loadReschedSlots() {
-      const d = document.getElementById("reschedDate").value;
-      loadAvailableSlots(d, "reschedTime");
+      loadAvailableSlots(document.getElementById("reschedDate").value, "reschedTime");
     }
 
     function closeReschedModal() {
       const modal = document.getElementById("rescheduleModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
     async function submitReschedule(e) {
       e.preventDefault();
       const btn = document.getElementById("reschedSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "Updating...";
-
+      btn.disabled = true; btn.textContent = "Updating...";
       const payload = {
         action: "reschedule",
         bookingId: document.getElementById("reschedBookingId").value,
         preferredDate: document.getElementById("reschedDate").value,
         preferredTime: document.getElementById("reschedTime").value
       };
-
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         alert(data.message);
         if (data.status === "success") {
@@ -2292,22 +2095,16 @@
           loadAvailableSlots(dateInput.value, "preferredTime");
         }
       } catch (err) {
-        alert("Unable to reschedule while offline. Please connect to the internet and try again.");
+        alert("Unable to reschedule while offline.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Save New Slot";
+        btn.disabled = false; btn.textContent = "Save New Slot";
       }
     }
 
     async function cancelCustomerBooking(bookingId) {
       if (!confirm("Are you sure you want to cancel this appointment?")) return;
-
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "cancel", bookingId: bookingId })
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "cancel", bookingId }) });
         const data = await res.json();
         alert(data.message);
         const q = document.getElementById("lookupInput").value.trim();
@@ -2318,7 +2115,6 @@
       }
     }
 
-    // ==================== STAFF / ADMIN DASHBOARD & QR SCANNER ====================
     function unlockAdmin(e) {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
@@ -2332,19 +2128,15 @@
         if (!isSilentAuto) alert("Please configure GOOGLE_SCRIPT_URL in index.html first.");
         return;
       }
-
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=admin&pin=${encodeURIComponent(adminPinSession)}`);
         const data = await res.json();
         if (data.status !== "success") {
           if (!isSilentAuto) alert(data.message || "Invalid Admin PIN.");
           adminPinSession = "";
-          if (!isAdminDeviceUnlocked) {
-            document.getElementById("navAdminBtn").classList.add("hidden");
-          }
+          if (!isAdminDeviceUnlocked) document.getElementById("navAdminBtn").classList.add("hidden");
           return;
         }
-
         adminAllBookings = data.bookings || [];
         if (Array.isArray(data.services) && data.services.length > 0) {
           clinicServicesList = data.services;
@@ -2357,24 +2149,22 @@
           isAdminDeviceUnlocked = true;
           localStorage.setItem("dc_admin_unlocked", "true");
           const adminNavBtn = document.getElementById("navAdminBtn");
-          adminNavBtn.classList.remove("hidden");
-          adminNavBtn.classList.add("bg-brand-50", "text-brand-700");
+          adminNavBtn.classList.remove("hidden"); adminNavBtn.classList.add("bg-brand-50", "text-brand-700");
           document.getElementById("adminPinGate").classList.add("hidden");
           document.getElementById("adminDashboard").classList.remove("hidden");
         }
         renderAdminTable();
       } catch (err) {
-        if (!isSilentAuto) {
-          alert("Unable to load admin records. Please check your internet connection.");
-        }
+        if (!isSilentAuto) alert("Unable to load admin records. Please check your internet connection.");
       }
     }
 
     const STATUS_SORT_ORDER = {
-      "Completed": 1,
+      "Checked-In": 1,
       "Pending": 2,
       "Confirmed": 3,
-      "Cancelled": 4
+      "Completed": 4,
+      "Cancelled": 5
     };
 
     function ensureAdminSelectedBranch() {
@@ -2397,11 +2187,7 @@
       const hintEl = document.getElementById("adminBranchMonitorHint");
       if (!bar || !pillsEl) return;
 
-      if (clinicBranchesList.length <= 1) {
-        bar.classList.add("hidden");
-        return;
-      }
-
+      if (clinicBranchesList.length <= 1) { bar.classList.add("hidden"); return; }
       bar.classList.remove("hidden");
       const activeBr = clinicBranchesList.find(b => b.branchId === adminSelectedBranchId) || clinicBranchesList[0];
 
@@ -2411,21 +2197,15 @@
         return `
           <button type="button" onclick="selectAdminMonitorBranch('${escapeHtml(br.branchId)}')"
             class="px-3.5 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-2 ${
-              isSelected
-                ? "bg-brand-600 text-white border-brand-600 shadow-xs"
-                : "bg-white hover:bg-brand-50/70 text-slate-700 border-slate-200"
+              isSelected ? "bg-brand-600 text-white border-brand-600 shadow-xs" : "bg-white hover:bg-brand-50/70 text-slate-700 border-slate-200"
             }">
             <span class="font-display font-semibold">${escapeHtml(br.name)}</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-              isSelected ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600"
-            }">${branchCount}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isSelected ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600"}">${branchCount}</span>
           </button>
         `;
       }).join("");
 
-      if (hintEl && activeBr) {
-        hintEl.innerHTML = `Monitoring <strong>${escapeHtml(activeBr.name)}</strong> patients only`;
-      }
+      if (hintEl && activeBr) hintEl.innerHTML = `Monitoring <strong>${escapeHtml(activeBr.name)}</strong> patients only`;
     }
 
     function matchesBookingBranch(booking, targetBranchId) {
@@ -2434,14 +2214,9 @@
       const bName = String(booking.branchName || "").trim().toLowerCase();
       const targetObj = clinicBranchesList.find(b => b.branchId === targetBranchId);
       const targetName = targetObj ? String(targetObj.name || "").trim().toLowerCase() : "";
-
-      if (bId) {
-        return bId === targetBranchId;
-      }
+      if (bId) return bId === targetBranchId;
       const isPrimaryTarget = clinicBranchesList[0] && clinicBranchesList[0].branchId === targetBranchId;
-      if (targetName && bName) {
-        return bName === targetName;
-      }
+      if (targetName && bName) return bName === targetName;
       return Boolean(isPrimaryTarget);
     }
 
@@ -2465,12 +2240,7 @@
         return matchesBranch && matchesSearch && matchesDate && matchesStatus;
       });
 
-      const sorted = filtered.slice().reverse().sort((a, b) => {
-        const rankA = STATUS_SORT_ORDER[a.status] || 99;
-        const rankB = STATUS_SORT_ORDER[b.status] || 99;
-        return rankA - rankB;
-      });
-
+      const sorted = filtered.slice().reverse().sort((a, b) => (STATUS_SORT_ORDER[a.status] || 99) - (STATUS_SORT_ORDER[b.status] || 99));
       document.getElementById("adminCountBadge").textContent = `${sorted.length} booking(s)`;
       const tbody = document.getElementById("adminTableBody");
 
@@ -2497,11 +2267,13 @@
           <td class="py-3 px-4 text-xs">
             <div class="font-medium text-slate-900">${escapeHtml(formatRegularDate(b.preferredDate))}</div>
             <div class="text-slate-500">${escapeHtml(formatRegularTime(b.preferredTime))}</div>
+            ${b.checkedInAt ? `<div class="text-[10px] text-sky-700 mt-0.5">In: ${escapeHtml(b.checkedInAt)}</div>` : ""}
+            ${b.completedAt ? `<div class="text-[10px] text-emerald-700">Out: ${escapeHtml(b.completedAt)}</div>` : ""}
           </td>
           <td class="py-3 px-4">
             <select onchange="updateBookingStatus('${escapeHtml(b.bookingId)}', this.value)"
               class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
-              ${["Pending", "Confirmed", "Completed", "Cancelled"].map(st =>
+              ${["Pending", "Confirmed", "Checked-In", "Completed", "Cancelled"].map(st =>
                 `<option value="${st}" ${b.status === st ? "selected" : ""}>${st}</option>`
               ).join("")}
             </select>
@@ -2509,9 +2281,7 @@
           <td class="py-3 px-4 text-right">
             ${canDelete ? `
               <button type="button" onclick="deleteAdminBooking('${escapeHtml(b.bookingId)}', '${escapeHtml(b.fullName)}', '${escapeHtml(b.status)}')"
-                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
-                🗑 Delete
-              </button>
+                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">🗑 Delete</button>
             ` : `<span class="text-[11px] text-slate-300">—</span>`}
           </td>
         </tr>
@@ -2519,27 +2289,14 @@
     }
 
     async function deleteAdminBooking(bookingId, fullName, status) {
-      if (!confirm(`Delete ${status} booking of ${fullName} (${bookingId})?\n\nThis will remove the record from Google Sheets permanently.`)) {
-        return;
-      }
+      if (!confirm(`Delete ${status} booking of ${fullName} (${bookingId})?\n\nThis will remove the record from Google Sheets permanently.`)) return;
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "delete",
-            pin: adminPinSession,
-            bookingId: bookingId
-          })
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete", pin: adminPinSession, bookingId }) });
         const data = await res.json();
-        if (data.status === "success") {
-          loadAdminBookings();
-        } else {
-          alert(data.message || "Unable to delete booking.");
-        }
+        if (data.status === "success") loadAdminBookings();
+        else alert(data.message || "Unable to delete booking.");
       } catch (err) {
-        alert("Failed to delete booking. Please check your internet connection.");
+        alert("Failed to delete booking.");
       }
     }
 
@@ -2547,60 +2304,58 @@
       document.getElementById("fsQrPatientName").textContent = fullName;
       document.getElementById("fsQrServiceInfo").textContent = serviceInfo;
       document.getElementById("fsQrBookingId").textContent = bookingId;
-
       const container = document.getElementById("fsQrContainer");
       container.innerHTML = "";
       const qrSize = Math.min(window.innerWidth - 80, window.innerHeight - 260, 340);
-      new QRCode(container, {
-        text: bookingId,
-        width: Math.max(qrSize, 220),
-        height: Math.max(qrSize, 220),
-        colorDark: "#0f172a",
-        colorLight: "#ffffff"
-      });
-
+      new QRCode(container, { text: bookingId, width: Math.max(qrSize, 220), height: Math.max(qrSize, 220), colorDark: "#0f172a", colorLight: "#ffffff" });
       const modal = document.getElementById("fullscreenQrModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function closeFullscreenQr() {
       const modal = document.getElementById("fullscreenQrModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
     async function updateBookingStatus(bookingId, newStatus) {
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "status",
-            pin: adminPinSession,
-            bookingId: bookingId,
-            newStatus: newStatus
-          })
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "status", pin: adminPinSession, bookingId, newStatus }) });
         const data = await res.json();
-        if (data.status === "success") {
-          loadAdminBookings();
-        } else {
-          alert(data.message);
-        }
+        if (data.status === "success") loadAdminBookings();
+        else alert(data.message);
       } catch (err) {
         alert("Failed to update status.");
       }
     }
 
-    // ==================== QR CODE SCANNER ====================
+    // ==================== QR CODE SCANNER (SPLIT ARRIVAL / CHECKOUT) ====================
+    function setQrScanMode(mode) {
+      qrScanMode = mode === "complete" ? "complete" : "arrive";
+      const arriveBtn = document.getElementById("qrModeArriveBtn");
+      const completeBtn = document.getElementById("qrModeCompleteBtn");
+      const hintEl = document.getElementById("qrModeHint");
+      const submitBtn = document.getElementById("manualQrSubmitBtn");
+
+      if (qrScanMode === "arrive") {
+        arriveBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition";
+        completeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+        hintEl.innerHTML = "Arrival mode marks the patient as <strong>Checked-In</strong>.";
+        submitBtn.className = "bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium px-4 py-2 rounded-xl transition";
+        submitBtn.textContent = "Check-In";
+      } else {
+        completeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition";
+        arriveBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+        hintEl.innerHTML = "Checkout mode marks the visit as <strong>Completed</strong>.";
+        submitBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-4 py-2 rounded-xl transition";
+        submitBtn.textContent = "Complete Visit";
+      }
+    }
+
     function toggleQrScanner() {
       const container = document.getElementById("qrScannerContainer");
-      if (!container.classList.contains("hidden")) {
-        stopQrScanner();
-        return;
-      }
+      if (!container.classList.contains("hidden")) { stopQrScanner(); return; }
       container.classList.remove("hidden");
+      setQrScanMode(qrScanMode);
 
       if (window.Html5Qrcode) {
         html5QrInstance = new Html5Qrcode("qrReader");
@@ -2608,8 +2363,13 @@
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 220, height: 220 } },
           (decodedText) => {
+            const cleanId = decodedText.trim();
+            const now = Date.now();
+            if (cleanId === lastScannedId && now - lastScannedAt < 2500) return;
+            lastScannedId = cleanId;
+            lastScannedAt = now;
             stopQrScanner();
-            processCheckIn(decodedText.trim());
+            processCheckIn(cleanId, qrScanMode);
           }
         ).catch(() => {});
       }
@@ -2623,22 +2383,29 @@
       }
     }
 
-    async function processCheckIn(bookingId) {
-      if (!bookingId) return;
+    async function processCheckIn(bookingId, modeOverride) {
+      const cleanId = String(bookingId || "").trim();
+      if (!cleanId) return;
+      const mode = modeOverride || qrScanMode;
+
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "checkin",
-            pin: adminPinSession,
-            bookingId: bookingId
-          })
+          body: JSON.stringify({ action: "checkin", pin: adminPinSession, bookingId: cleanId, mode })
         });
         const data = await res.json();
+
         if (data.status === "success") {
           alert(`✅ ${data.message}\nPatient: ${data.booking.fullName}\nService: ${data.booking.service}`);
           loadAdminBookings();
+        } else if (data.status === "warning" && data.code === "ALREADY_CHECKED_IN") {
+          const proceedComplete = confirm(
+            `⚠️ ${data.message}\nPatient: ${data.booking.fullName}\n\nMark this visit as Completed instead?`
+          );
+          if (proceedComplete) {
+            await processCheckIn(cleanId, "complete");
+          }
         } else {
           alert(`⚠️ ${data.message}`);
         }
@@ -2647,68 +2414,35 @@
       }
     }
 
-    // ==================== MANUAL SYNC & LAST SYNCED INDICATOR ====================
     let lastSyncedAtIso = localStorage.getItem("dc_admin_last_synced_iso") || "";
 
     function formatLastSyncedLabel(isoStr) {
       if (!isoStr) return "Not synced yet";
       const d = new Date(isoStr);
       if (isNaN(d.getTime())) return "Not synced yet";
-
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const yesterdayStart = new Date(todayStart);
-      yesterdayStart.setDate(todayStart.getDate() - 1);
+      const yesterdayStart = new Date(todayStart); yesterdayStart.setDate(todayStart.getDate() - 1);
       const targetDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-
-      const timePart = d.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true
-      });
-
-      if (targetDayStart.getTime() === todayStart.getTime()) {
-        return `Today, ${timePart}`;
-      }
-      if (targetDayStart.getTime() === yesterdayStart.getTime()) {
-        return `Yesterday, ${timePart}`;
-      }
-      const datePart = d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      });
-      return `${datePart}, ${timePart}`;
+      const timePart = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      if (targetDayStart.getTime() === todayStart.getTime()) return `Today, ${timePart}`;
+      if (targetDayStart.getTime() === yesterdayStart.getTime()) return `Yesterday, ${timePart}`;
+      return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}, ${timePart}`;
     }
 
     function updateLastSyncedIndicator(isoStr) {
-      if (isoStr) {
-        lastSyncedAtIso = isoStr;
-        localStorage.setItem("dc_admin_last_synced_iso", isoStr);
-      }
+      if (isoStr) { lastSyncedAtIso = isoStr; localStorage.setItem("dc_admin_last_synced_iso", isoStr); }
       const el = document.getElementById("lastSyncIndicator");
-      if (el) {
-        el.textContent = formatLastSyncedLabel(lastSyncedAtIso);
-      }
+      if (el) el.textContent = formatLastSyncedLabel(lastSyncedAtIso);
     }
 
     async function manualSyncAdminBookings() {
       const btn = document.getElementById("syncNowBtn");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "↻ Syncing...";
-      }
-      try {
-        await loadAdminBookings(false, false);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "↻ Sync now";
-        }
-      }
+      if (btn) { btn.disabled = true; btn.textContent = "↻ Syncing..."; }
+      try { await loadAdminBookings(false, false); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "↻ Sync now"; } }
     }
 
-    // ==================== ADMIN SECURITY SETTINGS ====================
     function openSettingsModal() {
       renderSettingsBranchesEditor();
       const modal = document.getElementById("settingsModal");
@@ -2726,24 +2460,19 @@
       verifiedSettingsPassSession = "";
 
       if (hasSettingsPasswordFlag) {
-        unlockForm.classList.remove("hidden");
-        editorForm.classList.add("hidden");
+        unlockForm.classList.remove("hidden"); editorForm.classList.add("hidden");
       } else {
-        unlockForm.classList.add("hidden");
-        editorForm.classList.remove("hidden");
+        unlockForm.classList.add("hidden"); editorForm.classList.remove("hidden");
         firstTimeBanner.classList.remove("hidden");
         passTitle.textContent = "Create Settings Password (Required)";
         passLabel.textContent = "New Settings Password (Visible)";
       }
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function closeSettingsModal() {
       const modal = document.getElementById("settingsModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
     async function verifySettingsAccess(e) {
@@ -2751,20 +2480,9 @@
       const btn = document.getElementById("settingsUnlockBtn");
       const enteredPass = document.getElementById("settingsUnlockInput").value.trim();
       if (!enteredPass) return;
-
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-
+      btn.disabled = true; btn.textContent = "Verifying...";
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "verifySettings",
-            pin: adminPinSession,
-            password: enteredPass
-          })
-        });
+        const res = await fetch(GOOGLE_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verifySettings", pin: adminPinSession, password: enteredPass }) });
         const data = await res.json();
         if (data.status === "success") {
           verifiedSettingsPassSession = enteredPass;
@@ -2779,8 +2497,7 @@
       } catch (err) {
         alert("Connection error while verifying Settings Password.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Unlock Settings";
+        btn.disabled = false; btn.textContent = "Unlock Settings";
       }
     }
 
@@ -2791,43 +2508,23 @@
       const newPin = document.getElementById("newAdminPinInput").value.trim();
       const confirmPin = document.getElementById("confirmAdminPinInput").value.trim();
 
-      if (!hasSettingsPasswordFlag && !newSettingsPass) {
-        alert("Please create a Settings Password first.");
-        return;
-      }
-
+      if (!hasSettingsPasswordFlag && !newSettingsPass) { alert("Please create a Settings Password first."); return; }
       if (newSettingsPass || confirmSettingsPass) {
-        if (newSettingsPass.length < 4) {
-          alert("Settings Password must be at least 4 characters.");
-          return;
-        }
-        if (newSettingsPass !== confirmSettingsPass) {
-          alert("Settings Passwords do not match. Please check both fields.");
-          return;
-        }
+        if (newSettingsPass.length < 4) { alert("Settings Password must be at least 4 characters."); return; }
+        if (newSettingsPass !== confirmSettingsPass) { alert("Settings Passwords do not match."); return; }
       }
-
       if (newPin || confirmPin) {
-        if (!/^\d{4,6}$/.test(newPin)) {
-          alert("New Admin PIN must be 4 to 6 digits.");
-          return;
-        }
-        if (newPin !== confirmPin) {
-          alert("New Admin PINs do not match. Please check both fields.");
-          return;
-        }
+        if (!/^\d{4,6}$/.test(newPin)) { alert("New Admin PIN must be 4 to 6 digits."); return; }
+        if (newPin !== confirmPin) { alert("New Admin PINs do not match."); return; }
       }
 
       persistBranchesLocally();
       clearTimeout(pendingBranchSyncTimer);
-
       const btn = document.getElementById("saveSettingsBtn");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
+      btn.disabled = true; btn.textContent = "Saving...";
 
       try {
         await syncBranchesToBackend();
-
         if (newSettingsPass || newPin) {
           const res = await fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
@@ -2838,50 +2535,33 @@
               currentSettingsPassword: verifiedSettingsPassSession,
               newSettingsPassword: newSettingsPass,
               confirmSettingsPassword: confirmSettingsPass,
-              newPin: newPin,
-              confirmPin: confirmPin
+              newPin,
+              confirmPin
             })
           });
           const data = await res.json();
           if (data.status === "success") {
-            if (data.updatedPin) {
-              adminPinSession = data.updatedPin;
-            }
+            if (data.updatedPin) adminPinSession = data.updatedPin;
             hasSettingsPasswordFlag = true;
           } else {
             alert(data.message || "Failed to update security settings.");
             return;
           }
         }
-
-        renderBranchSelectorUI();
-        renderAdminBranchSelector();
-        renderClinicServicesUI();
-        updateBookingSummary();
-        closeSettingsModal();
+        renderBranchSelectorUI(); renderAdminBranchSelector(); renderClinicServicesUI(); updateBookingSummary(); closeSettingsModal();
       } catch (err) {
-        renderBranchSelectorUI();
-        renderClinicServicesUI();
-        updateBookingSummary();
-        closeSettingsModal();
+        renderBranchSelectorUI(); renderClinicServicesUI(); updateBookingSummary(); closeSettingsModal();
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Changes";
+        btn.disabled = false; btn.textContent = "Save Changes";
       }
     }
 
-    // ==================== REGULAR DATE & TIME FORMATTERS ====================
     function normalizeIsoDate(raw) {
       const s = String(raw || "").replace(/^'/, "").trim();
       if (!s) return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
       const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-      }
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       return s;
     }
 
@@ -2889,12 +2569,7 @@
       const iso = normalizeIsoDate(raw);
       if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
         const [y, m, d] = iso.split("-").map(Number);
-        const dt = new Date(y, m - 1, d);
-        return dt.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric"
-        });
+        return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
       }
       return String(raw || "").replace(/^'/, "").trim();
     }
@@ -2902,37 +2577,25 @@
     function formatRegularTime(raw) {
       const s = String(raw || "").replace(/^'/, "").trim();
       if (!s) return "";
-      if (/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(s)) {
-        return s.toUpperCase();
-      }
+      if (/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(s)) return s.toUpperCase();
       if (s.includes("T")) {
         const d = new Date(s);
-        if (!isNaN(d.getTime())) {
-          return d.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true
-          });
-        }
+        if (!isNaN(d.getTime())) return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
       }
       const hm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
       if (hm) {
         let h = parseInt(hm[1], 10);
-        const min = hm[2];
         const ampm = h >= 12 ? "PM" : "AM";
         h = h % 12 || 12;
-        return `${h}:${min} ${ampm}`;
+        return `${h}:${hm[2]} ${ampm}`;
       }
       return s;
     }
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     window.addEventListener("resize", () => {
@@ -2955,21 +2618,14 @@
 
     MODAL_CONFIGS.forEach(({ id, close }) => {
       const el = document.getElementById(id);
-      if (el && id !== "fullscreenQrModal") {
-        el.addEventListener("click", (e) => {
-          if (e.target === el) close();
-        });
-      }
+      if (el && id !== "fullscreenQrModal") el.addEventListener("click", (e) => { if (e.target === el) close(); });
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         for (let i = MODAL_CONFIGS.length - 1; i >= 0; i--) {
           const el = document.getElementById(MODAL_CONFIGS[i].id);
-          if (el && !el.classList.contains("hidden")) {
-            MODAL_CONFIGS[i].close();
-            break;
-          }
+          if (el && !el.classList.contains("hidden")) { MODAL_CONFIGS[i].close(); break; }
         }
       }
     });
